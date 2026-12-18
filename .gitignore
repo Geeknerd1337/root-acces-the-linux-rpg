@@ -1,0 +1,6 @@
+node_modules/
+dist/
+public/vm/
+test-results/
+playwright-report/
+*.log

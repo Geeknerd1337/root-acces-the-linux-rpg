@@ -1,0 +1,30 @@
+NORTHSTAR LOGISTICS   /   ARCHIVE HANDOFF
+
+Submit archive.c only. The client supplies main.c and calls
+
+    int archive(int source, const char *dest);
+
+The source is a borrowed read-only file descriptor. Copy the entire
+regular file from byte zero, including binary data and empty files.
+It may be positioned anywhere, even beyond EOF. Keep the input open,
+unchanged and at its original offset on every return.
+
+Use POSIX descriptor I/O. Create a NEW independent backup with mode
+0600. Tests use umasks 000 and 022. Never replace an existing entry,
+including a link. Close descriptors you open. Finish short writes.
+
+Return zero only for a complete backup. On input, create, write or
+close errors, return nonzero. Remove incomplete files you created.
+Never unlink a pre-existing path. Assume no concurrent path changes.
+
+Practice in /work/archive
+    ./offsets
+    cc -Wall main.c archive.c -o archivist
+    ./archivist sample.bin copy.bin
+    echo $?
+    cmp sample.bin copy.bin
+    ls -l copy.bin
+
+Repeating a successful run with the same destination must fail.
+Use a fresh name for the next copy. Use Backups to save archive.c
+before resetting or reloading. Other guest files are temporary.

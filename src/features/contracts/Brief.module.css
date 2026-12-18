@@ -1,0 +1,111 @@
+.brief {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.stamp {
+  font: bold 12px var(--mono);
+  border: 1px solid;
+  padding: 3px 7px;
+  color: var(--seal);
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+}
+.brief h1 {
+  font:
+    bold clamp(25px, 2.25vw, 36px)/1.12 Georgia,
+    serif;
+  letter-spacing: -1px;
+  margin: 16px 0;
+}
+.pay,
+.link,
+.brief summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: bold;
+}
+.pay {
+  font: bold 16px var(--mono);
+  border-block: 3px double var(--rule);
+  padding: 12px 0;
+  margin-bottom: 25px;
+}
+.pay svg + svg {
+  margin-left: 15px;
+}
+.brief svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.task {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.task b {
+  background: var(--print);
+  color: var(--paper);
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+  text-align: center;
+  font: bold 13px/21px var(--mono);
+  margin-top: 2px;
+}
+.link {
+  margin: 20px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--seal);
+}
+.brief details {
+  border-block: 1px dashed var(--rule);
+  padding: 13px 0;
+}
+.brief summary {
+  cursor: pointer;
+}
+.brief summary span {
+  color: inherit;
+}
+.brief details p,
+.feedback {
+  font: 14px/1.5 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-top: 12px;
+}
+.feedback {
+  padding: 10px;
+  margin-bottom: 12px;
+  background: var(--shade);
+  font-weight: bold;
+}
+.reset {
+  padding: 11px;
+  border: 1px solid var(--print);
+}
+@media (max-height: 780px) {
+  .brief h1 {
+    margin: 10px 0;
+  }
+  .pay {
+    padding: 8px 0;
+    margin-bottom: 14px;
+  }
+  .link {
+    margin: 14px 0;
+  }
+  .task {
+    margin-top: 9px;
+    line-height: 1.4;
+  }
+  .brief details {
+    padding: 9px 0;
+  }
+}

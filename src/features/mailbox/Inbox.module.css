@@ -1,0 +1,84 @@
+.inbox {
+  display: flex;
+  flex-direction: column;
+  background: var(--frame);
+  overflow: auto;
+}
+.inbox button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 3px 14px;
+  width: 100%;
+  border-bottom: 1px solid var(--edge);
+  box-shadow: var(--bevel);
+}
+.inbox button[aria-pressed='true'] {
+  background: var(--selected);
+  box-shadow: inset 4px 0 var(--accent);
+  color: var(--accent);
+}
+.inbox button:disabled {
+  color: var(--muted);
+  opacity: 1;
+}
+.inbox button svg {
+  width: 19px;
+}
+.inbox small {
+  display: block;
+  font-size: 13px;
+  margin-top: 2px;
+  color: var(--muted);
+}
+.inbox b {
+  margin-left: auto;
+  font: 14px var(--mono);
+}
+.inbox article {
+  margin: auto 12px 12px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  box-shadow: var(--bevel);
+}
+.body {
+  padding: 14px;
+}
+.body svg {
+  color: var(--accent);
+}
+.body p {
+  margin: 8px 0;
+  line-height: 1.45;
+  color: var(--ink);
+}
+@media (max-height: 790px), (max-width: 1150px) {
+  .inbox button:not([aria-pressed='true']) small {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .inbox button {
+    padding: 3px 11px;
+    gap: 8px;
+  }
+  .body {
+    padding: 12px;
+  }
+  .body p {
+    margin: 8px 0 0;
+    line-height: 1.4;
+  }
+  .body > span {
+    display: none;
+  }
+  .inbox article {
+    margin: auto 9px 9px;
+  }
+  .inbox button:last-of-type {
+    margin-bottom: 5px;
+  }
+}

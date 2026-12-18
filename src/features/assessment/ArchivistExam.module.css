@@ -1,0 +1,28 @@
+.answer,
+.record {
+  background: var(--panel);
+  color: var(--ink);
+  width: 100%;
+  border: 1px solid var(--edge);
+  padding: 10px 14px;
+  margin: 6px 0 16px;
+}
+.answer {
+  font-family: var(--mono);
+}
+.record {
+  border-top: 4px solid var(--accent);
+  margin-top: 16px;
+  padding: 18px;
+}
+.record strong {
+  color: var(--accent);
+}
+.record div {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+.record p:last-child {
+  margin-bottom: 0;
+}

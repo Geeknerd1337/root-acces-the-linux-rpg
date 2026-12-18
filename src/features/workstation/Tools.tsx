@@ -1,0 +1,95 @@
+import { useEffect, useRef } from 'react'
+import { useStore } from 'zustand'
+import { X, Palette, RotateCcw } from 'lucide-react'
+import type { Game } from '@/game/session'
+import s from './Tools.module.css'
+
+export function Tools({
+  game,
+  view,
+  close,
+  children,
+}: {
+  game: Game
+  view: string
+  close: () => void
+  children: React.ReactNode
+}) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const { profile: p, warning } = useStore(game.store)
+  useEffect(() => {
+    const el = dialog.current!
+    el.showModal()
+    return () => el.close()
+  }, [])
+  function restart(full: boolean) {
+    if (
+      confirm(
+        full
+          ? 'Erase the saved profile and all guest files?'
+          : 'Reboot Linux? All guest files will be erased. Your profile stays.',
+      )
+    ) {
+      close()
+      void game.reboot(full)
+    }
+  }
+  return (
+    <dialog ref={dialog} className={s.tools} onCancel={close} aria-label={view}>
+      <header className="bar">
+        {view}
+        <button className="ml-auto" aria-label="Close" onClick={close}>
+          <X />
+        </button>
+      </header>
+      <div className={s.body}>
+        {view === 'Market' ? (
+          <>
+            <h2>
+              <Palette /> Harbor dusk
+            </h2>
+            <p>A navy and copper finish for your workstation. Cosmetic only.</p>
+            <div className={s.swatch} data-theme="dusk">
+              ROOT ACCESS_
+            </div>
+            <p>Balance ${p.cash} · In-game funds</p>
+            {p.owned ? (
+              <button className="primary" onClick={() => game.patch({ dusk: !p.dusk })}>
+                {p.dusk ? 'Use classic olive' : 'Use Harbor dusk'}
+              </button>
+            ) : (
+              <button className="primary" disabled={p.cash < 120} onClick={() => game.buy()}>
+                Buy theme · $120
+              </button>
+            )}
+          </>
+        ) : view === 'Settings' ? (
+          <>
+            <h2>Workstation settings</h2>
+            <p>
+              {warning ||
+                'This browser saves your profile and notebook. Linux files and active jobs reset on reload or reboot.'}
+            </p>
+            <p>
+              Use the − and + controls under Terminal to change text size. Motion follows your
+              system preference.
+            </p>
+            <button className="option" onClick={() => restart(false)}>
+              <RotateCcw />
+              Reboot Linux
+            </button>
+            <button
+              className="option"
+              disabled={warning.includes('incompatible')}
+              onClick={() => restart(true)}
+            >
+              Reset profile and Linux
+            </button>
+          </>
+        ) : (
+          children
+        )}
+      </div>
+    </dialog>
+  )
+}

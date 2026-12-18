@@ -1,0 +1,136 @@
+@import 'tailwindcss';
+:root {
+  --desktop: #252b24;
+  --frame: #30372f;
+  --panel: #393f35;
+  --selected: #534b34;
+  --ink: #f1efdf;
+  --muted: #c0c4b6;
+  --accent: #ffbf62;
+  --edge: #141812;
+  --success: #9ad69a;
+  --screen: #101613;
+  --phosphor: #c3dbbd;
+  --sky: #92c6d4;
+  --paper: #eee7cf;
+  --print: #303327;
+  --rule: #a59c80;
+  --seal: #864528;
+  --shade: #47350a12;
+  --mono: Consolas, 'Courier New', monospace;
+  --gap: clamp(10px, 1.3vw, 22px);
+  --radius: 4px;
+  --bevel: inset 0 1px #ffffff1c;
+  --shadow: 0 3px 0 #12171188, 0 7px 14px #0002;
+  --fast: 120ms ease-out;
+}
+[data-theme='dusk'] {
+  --desktop: #192633;
+  --panel: #293f53;
+  --frame: #243649;
+  --selected: #47506a;
+  --accent: #ffae7d;
+  --muted: #bacddd;
+}
+@theme inline {
+  --color-accent: var(--accent);
+  --color-panel: var(--panel);
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  font:
+    clamp(14px, 1.07vw, 16px)/1.4 'Segoe UI',
+    Arial,
+    sans-serif;
+  background: var(--desktop);
+}
+button,
+summary {
+  cursor: pointer;
+  transition: background-color var(--fast);
+}
+button:hover:enabled,
+summary:hover {
+  background-color: #ffffff14;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+.mono,
+.label {
+  font: 13px var(--mono);
+  color: var(--muted);
+}
+.label {
+  text-transform: uppercase;
+  font-weight: bold;
+  letter-spacing: 1.3px;
+  color: inherit;
+}
+.bar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  height: 46px;
+  background: var(--panel);
+  font-weight: 600;
+  border-bottom: 1px solid var(--edge);
+  box-shadow: var(--bevel);
+}
+.bar svg,
+nav svg {
+  width: 19px;
+  height: 19px;
+}
+.primary,
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 10px;
+  width: 100%;
+  background: var(--accent);
+  color: var(--edge);
+  border: 1px solid var(--edge);
+  font-weight: bold;
+  box-shadow:
+    inset 0 2px #ffffff55,
+    0 2px var(--edge);
+  border-radius: 3px;
+}
+.primary:enabled:hover {
+  background: var(--accent);
+  filter: brightness(1.08);
+}
+.option {
+  background: var(--panel);
+  color: var(--ink);
+  margin-top: 10px;
+  box-shadow: var(--bevel);
+}
+.primary svg,
+.option svg {
+  width: 19px;
+  height: 19px;
+}
+.primary:focus-visible {
+  outline-color: var(--edge);
+  outline-offset: -5px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -1,0 +1,38 @@
+.panel {
+  background: var(--frame);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.screen {
+  flex: 1;
+  position: relative;
+  background: var(--screen);
+  margin: 5px 5px 0;
+  box-shadow: 0 0 0 1px var(--edge);
+}
+.host {
+  position: absolute;
+  inset: 16px 2px 8px 16px;
+}
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--screen);
+  color: var(--phosphor);
+  padding: 18px;
+  font: 15px var(--mono);
+}
+.panel footer {
+  padding: 4px 12px;
+  height: 36px;
+}
+.panel footer button {
+  padding: 3px;
+}
+.panel footer svg {
+  width: 16px;
+  height: 16px;
+}

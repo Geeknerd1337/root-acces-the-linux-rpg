@@ -1,0 +1,42 @@
+.manual h1,
+.manual h2 {
+  font:
+    bold 26px Georgia,
+    serif;
+  margin-bottom: 18px;
+}
+.manual h2 {
+  font-size: 22px;
+  margin-top: 18px;
+}
+.manual input,
+.manual textarea {
+  background: var(--shade);
+  border: 1px solid var(--rule);
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 14px;
+}
+.manual button {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  padding: 13px 0;
+  border-bottom: 1px dashed var(--rule);
+  font-weight: bold;
+}
+.manual svg {
+  width: 18px;
+  height: 18px;
+}
+.manual article,
+.manual textarea {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 15px/1.52 var(--mono);
+}
+.manual textarea {
+  height: 280px;
+  margin-top: 15px;
+}

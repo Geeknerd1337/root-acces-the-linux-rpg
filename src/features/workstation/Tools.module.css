@@ -1,0 +1,32 @@
+.tools {
+  background: var(--frame);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow);
+  margin: auto;
+  width: min(440px, 95vw);
+}
+.tools::backdrop {
+  background: #10120f99;
+}
+.body {
+  padding: 24px;
+}
+.body h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+  font-weight: bold;
+}
+.body p {
+  margin: 16px 0;
+  line-height: 1.5;
+}
+.swatch {
+  background: var(--panel);
+  color: var(--accent);
+  padding: 18px;
+  font: bold 18px var(--mono);
+  border-left: 14px solid var(--selected);
+}
