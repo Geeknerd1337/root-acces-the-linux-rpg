@@ -1,4 +1,6 @@
 import { openDB } from 'idb'
+import { openLibrary, sourceKey } from './backups'
+import { sourceIds } from '@/runtime/sources'
 import { topics } from '@/content/archivist'
 import { contracts } from '@/content/contracts'
 import { initial, type Profile } from '@/game/profile'
@@ -54,16 +56,24 @@ export async function load() {
       },
     })
     const profile = decode(await db.get('profiles', 'operator'))
+    const library = await openLibrary(db).catch(() => undefined)
     return {
       profile,
-      save: async (p: Profile) => {
-        await db.put('profiles', p, 'operator')
+      library,
+      save: async (p: Profile, fullReset = false) => {
+        const tx = db.transaction('profiles', 'readwrite')
+        await Promise.all([
+          tx.store.put(p, 'operator'),
+          ...(fullReset ? sourceIds.map((id) => tx.store.delete(sourceKey(id))) : []),
+          tx.done,
+        ])
       },
-      warning: '',
+      warning: library ? '' : 'Source storage unavailable. Existing backups preserved.',
     }
   } catch {
     return {
       profile: initial(),
+      library: undefined,
       save: async () => {},
       warning:
         'Profile unreadable or incompatible. Existing data preserved. Playing without saves.',

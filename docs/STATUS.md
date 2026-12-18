@@ -10,12 +10,12 @@ Windows PowerShell, Node 24.12.0, npm 11.6.2 and Google Chrome 159.0.8154.107. F
 | --- | --- |
 | `npm ci` and `npm run assets` in fresh setup directory | Passed at C04. C05 through C07 reuse the same pinned downloads and regenerate the overlay from repository files. ESLint 9 end-of-support warning. |
 | `npm run lint` and `npm run typecheck` | Passed |
-| `npm test` | 18 passed across 6 files |
+| `npm test` | 24 passed across 8 files |
 | `npm run build` | Passed. Vite externalizes v86’s Node-only crypto/fs imports and warns about a 1.10 MB JS bundle before compression. |
-| `$env:CHROME_CHANNEL='chrome'; npm run test:e2e` | 6 passed in 1.5 minutes including setup |
-| `$env:PREVIEW='1'; npm run test:e2e` in same shell after build | 6 passed in 1.3 minutes including setup |
+| `$env:CHROME_CHANNEL='chrome'; npm run test:e2e` | 8 passed in 2.0 minutes including setup |
+| `$env:PREVIEW='1'; npm run test:e2e` in same shell after build | 8 passed in 1.8 minutes including setup |
 
-The Windows CI workflow has not run remotely. Browser tests used real headless Chrome, reduced motion and a separate Linux boot per page. No mocked acceptance results. From navigation to Linux Online, the three-worker runs took 7.69 s in the final preview run and 8.69 s in dev. The production compiler probe took 2.99 s including automated typing, compilation, execution and polling. These include local asset loading, excluding initial installation. The isolated overlay spike reached prompt in 3.38 s. One short automated write/readback probe took 85 ms including Playwright typing and polling. This is a spot measurement, not a per-key latency guarantee.
+The Windows CI workflow has not run remotely. Browser tests used real headless Chrome, reduced motion and a separate Linux boot per page. No mocked acceptance results. From navigation to Linux Online, the three-worker runs took 6.00 s in the final preview run and 8.22 s in dev. The production compiler probe took 2.97 s including automated typing, compilation, execution and polling. These include local asset loading, excluding initial installation. The isolated overlay spike reached prompt in 3.38 s. One short automated write/readback probe took 85 ms including Playwright typing and polling. This is a spot measurement, not a per-key latency guarantee.
 
 ## Observed guest
 
@@ -79,6 +79,14 @@ Reading a directory and crossing a 1,019-byte Linux RLIMIT_FSIZE exercise actual
 
 The [independent knowledge check](screenshots/prediction.png) uses new scenarios and records per-topic attempts. The [certificate](screenshots/certified.png) requires both the guest result and all three topics. These local exercises use the honor system and assume stable paths. Root can inspect or change the harness.
 
+## Source recovery
+
+The [Backups panel](screenshots/backups.png) stores one explicit version of each contract source. The browser test compared three independent reference hashes to Linux sha256sum after a page reload and a Settings reboot. The files included a runnable C program, UTF-8 with CRLF and no final newline, and 16,384 bytes. The [restored program](screenshots/restored.png) compiled in Linux and exited with code 42 both times. An unrelated file disappeared as expected.
+
+The full shift backs up working solutions for C04, C06 and C07. After a C04 contract reset the starter fails validation. Restoring the player's source passes it. A reload interrupts C07. Reaccepting rebuilds the fixtures and preserves the recovered source, which then passes new guest checks. All three compile after the final profile reload.
+
+Negative cases cover missing files, oversized input, binary data, hard links, symlinks, cancelled changes and a bad digest. The browser test also corrupts C07 in an isolated IndexedDB profile. Linux still restored the valid C04 file and omitted both damaged C07 and previously deleted C06. Full profile reset left all three slots empty after reload. Unit tests cover storage failure, malformed records, stale frames and interrupted transfers. See [protocol details](guest-assets.md#source-transfer-on-ttys1).
+
 ## Next
 
-Playtest the capstone with new learners and plan a bounded way to save their source. This prototype saves only the browser profile. No VM snapshots, multi-tab synchronization or distribution clearance.
+Playtest recovery with new learners. Evaluate portable source export and import for moving between browser profiles. No VM snapshots, multi-tab synchronization or distribution clearance.

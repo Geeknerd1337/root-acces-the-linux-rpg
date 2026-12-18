@@ -9,8 +9,8 @@ import '@/shared/styles/tokens.css'
 
 async function start() {
   const guest = new Linux()
-  const { profile, save, warning } = await load()
-  const game = session(guest, profile, save, warning)
+  const { profile, save, warning, library } = await load()
+  const game = session(guest, profile, save, warning, library)
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <MotionConfig reducedMotion="user">

@@ -1,6 +1,7 @@
 import { V86 } from 'v86'
 import type { ContractId, GuestRuntime } from './GuestRuntime'
 import { Channel } from './protocol'
+import { capture, restore, type SourceFile, type SourceId } from './sources'
 
 const encoder = new TextEncoder()
 async function image(name: string, signal: AbortSignal) {
@@ -72,11 +73,11 @@ export class Linux implements GuestRuntime {
     void this.vm?.destroy()
     this.vm = undefined
   }
-  private enqueue(command: string, timeout?: number) {
+  private enqueue<T>(operation: (channel: Channel) => Promise<T>) {
     const channel = this.channel
     const result = this.queue.then(() => {
       if (!channel || channel !== this.channel) throw Error('Session ended')
-      return channel.request(command, timeout)
+      return operation(channel)
     })
     this.queue = result.then(
       () => {},
@@ -84,10 +85,18 @@ export class Linux implements GuestRuntime {
     )
     return result
   }
-  run(action: 'setup' | 'validate', id: ContractId) {
-    return this.enqueue(
-      action + ' ' + id,
-      action === 'validate' && (id === 'C04' || id === 'C06' || id === 'C07') ? 30000 : undefined,
+  capture(id: SourceId) {
+    return this.enqueue((channel) => capture(channel, id))
+  }
+  restore(id: SourceId, file: SourceFile, fresh: boolean) {
+    return this.enqueue((channel) => restore(channel, id, file, fresh))
+  }
+  run(action: 'setup' | 'validate', id: ContractId, reset = false) {
+    return this.enqueue((channel) =>
+      channel.request(
+        action + ' ' + id + (reset ? ' reset' : ''),
+        action === 'validate' && (id === 'C04' || id === 'C06' || id === 'C07') ? 30000 : undefined,
+      ),
     )
   }
   input(text: string) {
@@ -104,7 +113,7 @@ export class Linux implements GuestRuntime {
     clearTimeout(this.timer)
     if (this.online)
       this.timer = setTimeout(() => {
-        void this.enqueue('resize ' + this.size).catch(() => {
+        void this.enqueue((channel) => channel.request('resize ' + this.size)).catch(() => {
           /* Next manual request reports a lost bridge. */
         })
       }, 120)

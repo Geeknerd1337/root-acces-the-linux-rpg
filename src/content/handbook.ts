@@ -68,7 +68,7 @@ cc runs TinyCC here. -o names the program. Fix the first compiler error and rebu
 
 The checker rebuilds copy.c. It tests distinct paths, existing and new destinations, binary data, short I/O and failures. Try ./copy sample.bin /dev/full to provoke a Linux write error. Use a spare destination because opening with O_TRUNC empties it.
 
-See “File descriptors” for the POSIX calls. Save a copy of your code in Notebook before reloading or resetting.`,
+See “File descriptors” for the POSIX calls. Use Backups to save copy.c before reloading or resetting.`,
   },
   {
     id: 'descriptors',
@@ -162,11 +162,24 @@ Predict what happens if you change dup(a) to open("letters", O_RDONLY). Rebuild 
 pread(source, block, sizeof block, pos) reads at an explicit position without moving the shared offset. Start pos at zero for a whole-file copy. Add each positive return value to pos. Zero signals EOF and a negative result indicates an error. Keep the borrowed descriptor open for its owner.`,
   },
   {
+    id: 'sources',
+    title: 'Saving source code',
+    body: `Write your changes to disk first. In vi use Esc, :wq and Enter. Open Backups and choose Back up beside the file. Wait for the saved message before leaving.
+
+C04  /work/copy.c
+C06  /work/ledger/record.c
+C07  /work/archive/archive.c
+
+One version per path is free in this browser. Use regular UTF-8 text files without links from 1 byte to 16 KiB. Each new backup replaces the previous one after confirmation. Clearing site data or resetting your profile deletes the backups.
+
+Reload and reboot restore the saved versions to their original paths. Reaccept interrupted jobs to rebuild their fixtures. Reset contract restores the starter instead. To undo that reset, exit your editor and choose Restore in Backups. Recompile any programs you need. Executables, running processes and other files are temporary.`,
+  },
+  {
     id: 'help',
     title: 'Recovery & shortcuts',
     body: `Ctrl+C usually interrupts a foreground command. For vi use Esc then :q! and Enter. Type clear to clear your display.
 
-Reset the active job to restore its fixtures. Leave an editor before resetting. Reboot from Settings to start fresh if Linux stops responding. Reload and reboot erase guest files. Profile progress and notebook are stored separately in this browser when storage is available.`,
+Reset the active job to restore its fixtures. Leave an editor before resetting. Reboot from Settings to start fresh if Linux stops responding. Reload and reboot clear guest files, then restore your saved sources. Accept the interrupted job again for its fixtures. Your profile and notebook also stay in this browser when storage is available.`,
   },
 ]
 export const search = (query: string) =>

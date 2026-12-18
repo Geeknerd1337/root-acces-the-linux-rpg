@@ -1,3 +1,5 @@
+import { sourceIds, type SourceId } from '@/runtime/sources'
+import { sourceErrors, type Backup, type Backups, type Library } from './backups'
 import { grade } from './archivist'
 import { createStore } from 'zustand/vanilla'
 import { contracts } from '@/content/contracts'
@@ -13,6 +15,9 @@ interface Session {
   status: 'Booting' | 'Online' | 'Offline'
   message: string
   warning: string
+  backups: Backups
+  transferring: boolean
+  transferMessage: string
 }
 const failure: Record<Exclude<Result, 'ok'>, string> = {
   archivebuild: 'Build failed. Read /work/archive/build.log and check the signature in SPEC.',
@@ -51,8 +56,9 @@ const failure: Record<Exclude<Result, 'ok'>, string> = {
 export function session(
   guest: GuestRuntime,
   profile: Profile,
-  save: (p: Profile) => Promise<void>,
+  save: (p: Profile, fullReset?: boolean) => Promise<void>,
   warning = '',
+  library?: Library,
 ) {
   const store = createStore<Session>(() => ({
     profile,
@@ -60,6 +66,9 @@ export function session(
     phase: profile.done.length === contracts.length ? 'completed' : 'offered',
     status: 'Booting',
     warning,
+    backups: library?.files ?? {},
+    transferring: false,
+    transferMessage: '',
     message: '',
   }))
   const { setState: set, getState: get } = store
@@ -72,39 +81,92 @@ export function session(
     )
   }
   async function reboot(full = false) {
+    if (get().transferring) return
     const ticket = ++generation
     const previous = get().profile
     const interrupted = !full && previous.active !== null
     const p = full ? initial() : interrupted ? { ...previous, active: null } : previous
-    update(p)
+    if (!full) update(p)
     set({
       status: 'Booting',
-      message: interrupted ? 'Guest files were cleared. Accept again for a fresh copy.' : '',
+      transferMessage: '',
+      message: interrupted ? 'Guest files were cleared. Accept again to load the job.' : '',
       selected: contracts[p.done.length]?.id ?? contracts[contracts.length - 1].id,
       phase: p.done.length === contracts.length ? 'completed' : 'offered',
     })
+    if (full) {
+      try {
+        await save(p, true)
+      } catch {
+        guest.dispose()
+        set({
+          status: 'Offline',
+          phase: 'recovery',
+          message:
+            'Reset could not be saved. Your existing profile and backups were kept. Reboot Linux.',
+        })
+        return
+      }
+      if (ticket !== generation) return
+      set({ profile: p, backups: {} })
+    }
+    let recovering: SourceId | undefined
     try {
       await guest.boot()
-      if (ticket === generation) set({ status: 'Online' })
+      if (ticket !== generation) return
+      const failed: SourceId[] = []
+      let restored = 0
+      for (const id of sourceIds) {
+        const file = get().backups[id]
+        if (!file) continue
+        recovering = id
+        if (file === 'damaged' || (await guest.restore(id, file, true)) !== 'stored')
+          failed.push(id)
+        else restored++
+        if (ticket !== generation) return
+      }
+      const transferMessage = failed.length
+        ? 'Could not restore ' + failed.join(', ') + '. Check Backups.'
+        : restored
+          ? 'Restored ' + restored + (restored === 1 ? ' source file.' : ' source files.')
+          : ''
+      set({
+        status: 'Online',
+        transferMessage,
+        message: transferMessage
+          ? [interrupted ? 'Accept again to load the job.' : '', transferMessage]
+              .filter(Boolean)
+              .join(' ')
+          : get().message,
+      })
     } catch {
       if (ticket === generation) {
         guest.dispose()
         set({
           status: 'Offline',
-          message: 'Boot failed. Check npm run assets and reboot in Settings.',
+          message: recovering
+            ? 'Source recovery stalled on ' +
+              recovering +
+              '. Reboot in Settings. If it repeats, check Backups.'
+            : 'Boot failed. Check npm run assets and reboot in Settings.',
         })
       }
     }
   }
   async function run(action: 'setup' | 'validate') {
     const { selected, phase, status } = get()
-    if (status !== 'Online' || selected !== contracts[get().profile.done.length]?.id) return
+    if (
+      get().transferring ||
+      status !== 'Online' ||
+      selected !== contracts[get().profile.done.length]?.id
+    )
+      return
     const active = phase === 'active' || phase === 'needs work'
     if (!active && !(action === 'setup' && phase === 'offered')) return
     const ticket = generation
     set({ phase: action === 'setup' ? 'setting up' : 'validating', message: '' })
     try {
-      const result = await guest.run(action, selected)
+      const result = await guest.run(action, selected, action === 'setup' && active)
       if (ticket !== generation) return
       if (action === 'setup') {
         if (result !== 'ok') throw Error()
@@ -126,8 +188,57 @@ export function session(
       }
     }
   }
+  async function transfer(id: SourceId, action: 'save' | 'restore' | 'remove') {
+    const { status, phase, backups, transferring } = get()
+    if (
+      !library ||
+      transferring ||
+      status === 'Booting' ||
+      phase === 'setting up' ||
+      phase === 'validating'
+    )
+      return
+    if (action !== 'remove' && status !== 'Online') return
+    const file = backups[id]
+    if (action === 'restore' && (!file || file === 'damaged')) return
+    set({ transferring: true, transferMessage: 'Transferring ' + id + '…' })
+    let writing = action === 'remove'
+    try {
+      if (action === 'remove') {
+        await library.remove(id)
+        const next = { ...backups }
+        delete next[id]
+        set({ backups: next, transferMessage: id + ' backup deleted. Linux files are unchanged.' })
+      } else if (action === 'save') {
+        const source = await guest.capture(id)
+        if (typeof source === 'string') return set({ transferMessage: sourceErrors[source] })
+        const record: Backup = { ...source, id, version: 1, savedAt: Date.now() }
+        writing = true
+        await library.write(record)
+        set({
+          backups: { ...backups, [id]: record },
+          transferMessage: id + ' saved in this browser.',
+        })
+      } else if (file && file !== 'damaged') {
+        const result = await guest.restore(id, file, false)
+        set({
+          transferMessage: result === 'stored' ? id + ' restored in Linux.' : sourceErrors[result],
+        })
+      }
+    } catch {
+      set({
+        transferMessage: writing
+          ? 'Could not change browser storage. Previous backups kept. Check available space.'
+          : 'Linux transfer interrupted. Check the file and reboot in Settings if needed.',
+      })
+    } finally {
+      set({ transferring: false })
+    }
+  }
   return {
     store,
+    canBackUp: !!library,
+    transfer,
     reboot,
     run,
     select(id: ContractId) {

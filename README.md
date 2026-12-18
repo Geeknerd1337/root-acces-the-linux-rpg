@@ -88,7 +88,23 @@ Open **Assessment → Archivist assessment** for three independent predictions. 
 
 ## Saves and recovery
 
-**Profile only.** IndexedDB stores pay, reputation, completed jobs, hint stages, assessment results, notes and preferences. Reloading or rebooting erases all Linux files. Accept an interrupted contract again. The circular arrow resets that job’s fixtures. Settings can reboot Linux or erase both profile and guest after confirmation. Exit vi with Esc then `:q!` and Enter before resetting. If boot fails, rerun `npm run assets` and reboot. Start Vite again after editing guest scripts.
+**Back up your source before reloading.** Save changes in Linux first. In vi press Esc, type `:wq` and press Enter. Open **Backups** in the dock, select **Back up** next to the desired file, and wait for the saved message. Repeat after later edits. The panel shows the byte count and time of the last successful save.
+
+| Contract | Linux source path |
+| --- | --- |
+| C04 | `/work/copy.c` |
+| C06 | `/work/ledger/record.c` |
+| C07 | `/work/archive/archive.c` |
+
+Each path has one free slot for 1 byte to 16 KiB of UTF-8 source without NULs. Use regular files without links. The browser stores these backups in IndexedDB alongside your profile, notes and assessment progress. Keep the same browser profile and site address, including port. Clearing site data or confirming **Reset profile and Linux** removes the backups.
+
+- **Reload or Reboot Linux** creates a fresh guest. Saved sources return automatically to their original paths. Reaccept an interrupted contract to recreate its fixtures. Recompile programs as needed. Other guest files, running processes and edits made since the last backup are lost.
+- **Reset contract** reinstalls the starter. To recover your version, exit your editor and choose **Backups → Restore**. Confirm before replacing the Linux file.
+- **Delete backup** removes that browser copy only. If a slot fails verification, it remains marked as damaged. Other valid slots still restore.
+
+[Backups panel](docs/screenshots/backups.png) · [Restored files in Linux](docs/screenshots/restored.png)
+
+If boot fails, rerun `npm run assets` and reboot. Restart Vite after editing guest scripts.
 
 ## Verify
 
@@ -106,6 +122,6 @@ Remove-Item Env:PREVIEW
 
 With no installed Chrome, leave CHROME_CHANNEL unset and run `npx playwright install chromium` first. Tests start their own server on localhost port 5190 and write screenshots under test-results. The preview run uses the last build. Never distribute dist without reviewing the guest licenses.
 
-On native Windows with Chrome 159, the suite runs 18 unit/component tests and six browser scenarios. See the status report for measured boot times. The guest runs Linux 6.8.12 i686 with BusyBox ash, vi, grep, awk, sed, chmod and su. TinyCC and musl headers support dynamically linked i386 programs. [See the repaired dispatch spool](docs/screenshots/reclaimed.png).
+On native Windows with Chrome 159, the suite runs 24 unit/component tests and eight browser scenarios. See the status report for measured boot times. The guest runs Linux 6.8.12 i686 with BusyBox ash, vi, grep, awk, sed, chmod and su. TinyCC and musl headers support dynamically linked i386 programs. [See the repaired dispatch spool](docs/screenshots/reclaimed.png).
 
 See [current status and test coverage](docs/STATUS.md), [milestones and open issues](docs/PROGRESS.md) and [asset URLs, SHA-256 pins and licensing](docs/guest-assets.md).

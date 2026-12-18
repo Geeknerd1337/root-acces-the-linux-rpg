@@ -1,0 +1,51 @@
+.list {
+  display: grid;
+  gap: 10px;
+}
+.list section {
+  border: 1px solid var(--edge);
+  padding: 12px;
+  background: var(--panel);
+  box-shadow: var(--bevel);
+}
+.path,
+.controls,
+.controls button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.path {
+  margin-bottom: 5px;
+  font: 14px var(--mono);
+  overflow-wrap: anywhere;
+}
+.path b {
+  color: var(--accent);
+}
+.controls {
+  margin-top: 11px;
+}
+.controls button {
+  padding: 6px 9px;
+  background: var(--frame);
+  border: 1px solid var(--edge);
+  box-shadow: var(--bevel);
+  font-weight: 600;
+  justify-content: center;
+}
+.controls button:not(:last-child) {
+  flex: 1;
+}
+.controls button:first-child {
+  color: var(--accent);
+}
+.controls svg {
+  width: 16px;
+  height: 18px;
+}
+.notice {
+  margin-top: 14px;
+  font: 14px/1.45 var(--mono);
+  color: var(--accent);
+}

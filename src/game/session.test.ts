@@ -3,18 +3,21 @@ import { session } from './session'
 import { initial } from './profile'
 import type { GuestRuntime } from '@/runtime/GuestRuntime'
 
-function harness() {
+import type { Library, Backup } from './backups'
+function harness(library?: Library) {
   const guest: GuestRuntime = {
     boot: vi.fn().mockResolvedValue(undefined),
     dispose: vi.fn(),
+    capture: vi.fn(),
+    restore: vi.fn(),
     run: vi.fn().mockResolvedValue('ok'),
     input: vi.fn(),
     resize: vi.fn(),
     onOutput: vi.fn(),
   }
   const save = vi.fn().mockResolvedValue(undefined)
-  const game = session(guest, initial(), save)
-  return { game, run: vi.mocked(guest.run), save, state: game.store.getState }
+  const game = session(guest, initial(), save, '', library)
+  return { game, guest, run: vi.mocked(guest.run), save, state: game.store.getState }
 }
 it('recovers from failed setup or reset with a clean reboot', async () => {
   const { game, run, state } = harness()
@@ -61,4 +64,52 @@ it('free retries and hints, single profile write on success', async () => {
   expect(save).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ cash: 140, done: ['C01'], reputation: 1 }),
   )
+})
+
+const backup: Backup = {
+  version: 1,
+  id: 'C04',
+  savedAt: 10,
+  hash: 'a'.repeat(64),
+  data: 'YWJj',
+  size: 3,
+}
+
+it('keeps the prior slot after a failed storage transaction and ignores duplicate saves', async () => {
+  const library: Library = {
+    files: { C04: backup },
+    write: vi.fn().mockRejectedValue(Error('quota')),
+    remove: vi.fn(),
+  }
+  const { game, guest, state, save } = harness(library)
+  vi.mocked(guest.restore).mockResolvedValue('stored')
+  vi.mocked(guest.capture).mockResolvedValue({ ...backup, size: 4 })
+  await game.reboot()
+  const saving = game.transfer('C04', 'save')
+  await game.transfer('C04', 'save')
+  await saving
+  expect(library.write).toHaveBeenCalledTimes(1)
+  expect(state().backups.C04).toEqual(backup)
+  expect(state().transferMessage).toContain('storage')
+  expect(save).not.toHaveBeenCalled()
+  expect(state().profile).toEqual(initial())
+})
+it('isolates a damaged slot and keeps files on failed full reset', async () => {
+  const { game, guest, state, save } = harness({
+    files: { C04: backup, C07: 'damaged' },
+    write: vi.fn(),
+    remove: vi.fn(),
+  })
+  vi.mocked(guest.restore).mockResolvedValue('stored')
+  await game.reboot()
+  expect(guest.restore).toHaveBeenCalledExactlyOnceWith('C04', backup, true)
+  expect(state().status).toBe('Online')
+  expect(state().message).toContain('C07')
+  save.mockRejectedValueOnce(Error('storage'))
+  await game.reboot(true)
+  expect(state().backups.C04).toEqual(backup)
+  expect(state().phase).toBe('recovery')
+  await game.reboot(true)
+  expect(state().backups).toEqual({})
+  expect(guest.restore).toHaveBeenCalledTimes(1)
 })

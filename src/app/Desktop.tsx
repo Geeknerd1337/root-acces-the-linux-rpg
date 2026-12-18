@@ -110,14 +110,15 @@ export function Desktop({ game, guest }: { game: Game; guest: GuestRuntime }) {
           <GraduationCap />
           Assessment
         </button>
+        <button onClick={() => setTool('Backups')}>
+          <HardDrive />
+          Backups
+        </button>
         <button onClick={() => setTool('Settings')}>
           <Settings />
           Settings
         </button>
-        <span className="ml-auto flex items-center gap-2 mono">
-          <HardDrive />
-          Profile only · Reload clears files
-        </span>
+        <span className="ml-auto flex items-center gap-2 mono">Back up before reload</span>
       </nav>
       {tool && (
         <Tools game={game} view={tool} close={() => setTool('')}>

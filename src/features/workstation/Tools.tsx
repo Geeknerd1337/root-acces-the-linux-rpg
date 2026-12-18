@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useStore } from 'zustand'
 import { X, Palette, RotateCcw } from 'lucide-react'
 import type { Game } from '@/game/session'
+import { Backups } from './Backups'
 import s from './Tools.module.css'
 
 export function Tools({
@@ -16,7 +17,7 @@ export function Tools({
   children: React.ReactNode
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const { profile: p, warning } = useStore(game.store)
+  const { profile: p, warning, transferring, status } = useStore(game.store)
   useEffect(() => {
     const el = dialog.current!
     el.showModal()
@@ -26,8 +27,8 @@ export function Tools({
     if (
       confirm(
         full
-          ? 'Erase the saved profile and all guest files?'
-          : 'Reboot Linux? All guest files will be erased. Your profile stays.',
+          ? 'Erase the saved profile, source backups and all guest files?'
+          : 'Reboot Linux? Unsaved files and edits will be lost. Saved sources will return.',
       )
     ) {
       close()
@@ -63,24 +64,30 @@ export function Tools({
               </button>
             )}
           </>
+        ) : view === 'Backups' ? (
+          <Backups game={game} />
         ) : view === 'Settings' ? (
           <>
             <h2>Workstation settings</h2>
             <p>
               {warning ||
-                'This browser saves your profile and notebook. Linux files and active jobs reset on reload or reboot.'}
+                'This browser keeps your profile, notebook and source backups. Reload or reboot clears other Linux files and resets active jobs.'}
             </p>
             <p>
               Use the − and + controls under Terminal to change text size. Motion follows your
               system preference.
             </p>
-            <button className="option" onClick={() => restart(false)}>
+            <button
+              className="option"
+              disabled={transferring || status === 'Booting'}
+              onClick={() => restart(false)}
+            >
               <RotateCcw />
               Reboot Linux
             </button>
             <button
               className="option"
-              disabled={warning.includes('incompatible')}
+              disabled={transferring || status === 'Booting' || !game.canBackUp}
               onClick={() => restart(true)}
             >
               Reset profile and Linux

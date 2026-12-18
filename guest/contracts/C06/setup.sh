@@ -1,6 +1,9 @@
+[ ! -L /work ]
+[ ! -L /work/ledger ]
 mkdir -p /work/ledger
 cd /work/ledger
 if [ "$1" = reset ]; then rm -f record.c; fi
+[ ! -L record.c ]
 if [ ! -e record.c ]; then cp /C06-record.c record.c; fi
 cp /C06-experiment.c experiment.c
 cp /C06-driver.c driver.c

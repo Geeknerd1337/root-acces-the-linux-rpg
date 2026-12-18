@@ -17,7 +17,7 @@ export function Brief({
   read: (id: string) => void
   assess: () => void
 }) {
-  const { selected, phase, status, message, profile } = useStore(game.store)
+  const { selected, phase, status, message, profile, transferring } = useStore(game.store)
   const job = contracts.find((c) => c.id === selected)!
   const count = profile.hints[selected]
   const [show, setShow] = useState(false)
@@ -67,7 +67,7 @@ export function Brief({
         {message && (
           <motion.p role="status" {...reward} className={s.feedback}>
             {message}
-            {paid && ` · +$${job.reward}`}
+            {paid && message === 'Payment received' && ` · +$${job.reward}`}
           </motion.p>
         )}
         {paid ? (
@@ -87,11 +87,16 @@ export function Brief({
           <div className="flex gap-2">
             {active && (
               <button
+                disabled={transferring}
                 title="Reset contract"
                 aria-label="Reset contract"
                 className={s.reset}
                 onClick={() => {
-                  if (confirm('Restore this job’s files? Unsaved work on them will be lost.'))
+                  if (
+                    confirm(
+                      'Reset this job to its starter files? Current edits will be lost. Source backups stay available.',
+                    )
+                  )
                     void game.run('setup')
                 }}
               >
@@ -100,7 +105,7 @@ export function Brief({
             )}
             <button
               className="primary"
-              disabled={status !== 'Online' || !(active || offered)}
+              disabled={transferring || status !== 'Online' || !(active || offered)}
               onClick={() => void game.run(offered ? 'setup' : 'validate')}
             >
               {offered ? 'Accept contract' : active ? 'Submit work' : phase}

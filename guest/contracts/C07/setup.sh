@@ -1,6 +1,9 @@
+[ ! -L /work ]
+[ ! -L /work/archive ]
 mkdir -p /work/archive
 cd /work/archive
 if [ "$1" = reset ]; then rm -f archive.c; fi
+[ ! -L archive.c ]
 if [ ! -e archive.c ]; then cp /C07-archive.c archive.c; fi
 for file in main.c offsets.c SPEC; do
     cp "/C07-$file" "$file"

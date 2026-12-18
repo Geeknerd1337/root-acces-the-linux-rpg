@@ -26,6 +26,12 @@ test('real Linux shift', async ({ page, browser }) => {
     await expect(button('Submit work')).toBeEnabled()
   }
   const cash = async (n: number) => expect(page.locator('header b').first()).toHaveText('$' + n)
+  async function saveSource(id: string, name: string) {
+    await click('Backups')
+    await click('Back up ' + name)
+    await expect(page.getByRole('dialog').getByRole('status')).toContainText(id + ' saved')
+    await click('Close')
+  }
   await online()
   console.log('Chrome', browser.version(), 'boot ms', Date.now() - start)
   await expect(shell).toContainText('root@atlas')
@@ -147,6 +153,16 @@ test('real Linux shift', async ({ page, browser }) => {
     'cc -Wall -o copy copy.c && ./copy sample.bin trial.bin && cmp sample.bin trial.bin && echo COPY-OK',
   )
   await expect(shell).toContainText(/COPY-OK\s*root@atlas/)
+  await saveSource('C04', 'copy.c')
+  page.once('dialog', (d) => d.accept())
+  await click('Reset contract')
+  await expect(button('Submit work')).toBeEnabled()
+  await reject('Empty input')
+  await click('Backups')
+  page.once('dialog', (d) => d.accept())
+  await click('Restore copy.c')
+  await expect(page.getByRole('dialog').getByRole('status')).toContainText('C04 restored in Linux')
+  await click('Close')
   await submit()
   await cash(400)
   await expect(button('Submit work')).toHaveCount(0)
@@ -206,6 +222,7 @@ test('real Linux shift', async ({ page, browser }) => {
   await command('cp saved.c record.c')
   await command('sh check.sh')
   await expect(shell).toContainText('All ledger checks passed.')
+  await saveSource('C06', 'record.c')
   await submit()
   await cash(730)
   await expect(page.getByText('9 REP')).toBeVisible()
@@ -240,6 +257,16 @@ test('real Linux shift', async ({ page, browser }) => {
   )
   await expect(shell).toContainText('Caller offset: 3 -> 3')
   await expect(shell).toContainText('-rw-------')
+  await saveSource('C07', 'archive.c')
+  await page.reload()
+  await online()
+  await expect(feedback).toContainText('Restored 3 source files.')
+  await cash(730)
+  await accept()
+  await command(
+    'cd archive; ./offsets; cc main.c archive.c -o archivist && ./archivist sample.bin restored.bin && cmp sample.bin restored.bin && echo verified',
+  )
+  await expect(shell).toContainText(/3 -> 3\s*verified/)
   await submit()
   await cash(1000)
   await expect(page.getByText('12 REP')).toBeVisible()
@@ -282,6 +309,11 @@ test('real Linux shift', async ({ page, browser }) => {
   await online()
   await cash(880)
   await expect(page.getByText('All 7 contracts paid.')).toBeVisible()
+  await expect(feedback).toHaveText('Restored 3 source files.')
+  await command(
+    'cc -o copy copy.c && cc -c ledger/record.c && cc -c archive/archive.c && echo SOURCES-OK',
+  )
+  await expect(shell).toContainText(/SOURCES-OK\s*SOURCES-OK/)
   await expect(page.locator('[data-theme=dusk]')).toBeVisible()
   await click('Handbook')
   await click('Notebook')
