@@ -16,10 +16,20 @@ npm run dev
 
 Open the printed local URL, normally http://localhost:5173. The initial install needs npm, raw.githubusercontent.com, dl-cdn.alpinelinux.org and i.copy.sh. No WSL, Docker, backend, guest network relay or API credentials. Keep one tab per profile and use the same origin between sessions.
 
-1. Wait for **Linux Online** and accept **Lost paperwork**.
+1. Choose **New Game**, an empty slot, and an operator name. Start the shift, advance or skip the introduction, and choose **Power on**. Wait for **Linux Online**. Follow the welcome packet or skip orientation. Open **Mail** and accept **Lost paperwork**.
 2. Click the terminal. Try `pwd`, `ls` and `grep -r "Route 42" /work/records` inside Linux. Check the entire matching record.
 3. Use the handbook alongside the shell. Free hints include a full walkthrough. **Submit work** checks the actual guest state. Missing or incorrect files cost nothing.
 4. Earn $40, $60, $80, $120, $150, $180 and $270 once each. Try the independent assessment and buy Harbor dusk for $120 in the market.
+
+## Playing a shift
+
+**Continue** resumes the last valid operator. **Load Game** shows three browser-local slots and controls for renaming and deleting. The former single save and its backed-up sources migrate together to the first slot. Confirming a slot replacement, deletion or reset clears that operator’s backups. Only explicit source backups return inside Linux. Reaccept interrupted jobs after reboot.
+
+**Handbook** opens a bound field manual. Open the cover or use **Index**, **Bookmarks** and **Notebook**. Drag the spine or top label to move it. With the label focused, use arrows to reposition, Shift for larger steps, and Home to reset. Drag the page number horizontally, click Prev or Next, or use Page Up and Page Down in the manual. Escape puts it away. Terminal keystrokes stay in xterm. **Replay terminal tutorial** is at the end of the index once Linux is online.
+
+Mail arrives after 5, 10, then 15 seconds of active play. Later jobs take 6 seconds. **Check mail now** or **Next contract** requests the next eligible job early. **Wallet** shows paid receipts. **Career** shows the certification requirements. The sound mixer is in **Settings**.
+
+The current backdrop is pure black. [Manual cover](docs/screenshots/cover.png) · [Open manual](docs/screenshots/manual.png) · [Payment](docs/screenshots/settled.png)
 
 ## C04 · A simple request
 
@@ -34,7 +44,7 @@ echo $?
 cmp sample.bin trial.bin
 ```
 
-Finish the starter’s transfer function. The starter deliberately returns failure until edited. Check the C file copying and File descriptors handbook pages. Submit the saved source for a fresh compilation and real guest tests. Inspect `cat /work/build.log` on a build error. Save a copy of your work in Notebook before reboot.
+Finish the starter’s transfer function. The starter deliberately returns failure until edited. Check the C file copying and File descriptors handbook pages. Submit the saved source for a fresh compilation and real guest tests. Inspect `cat /work/build.log` on a build error. Use **Backups** to save copy.c before reboot.
 
 ## C05 · Ghost in the filesystem
 
@@ -122,6 +132,6 @@ Remove-Item Env:PREVIEW
 
 With no installed Chrome, leave CHROME_CHANNEL unset and run `npx playwright install chromium` first. Tests start their own server on localhost port 5190 and write screenshots under test-results. The preview run uses the last build. Never distribute dist without reviewing the guest licenses.
 
-On native Windows with Chrome 159, the suite runs 24 unit/component tests and eight browser scenarios. See the status report for measured boot times. The guest runs Linux 6.8.12 i686 with BusyBox ash, vi, grep, awk, sed, chmod and su. TinyCC and musl headers support dynamically linked i386 programs. [See the repaired dispatch spool](docs/screenshots/reclaimed.png).
+On native Windows with Chrome 159, the suite runs 29 unit/component tests and ten browser scenarios. See the status report for measured boot times. The guest runs Linux 6.8.12 i686 with BusyBox ash, vi, grep, awk, sed, chmod and su. TinyCC and musl headers support dynamically linked i386 programs. [See the repaired dispatch spool](docs/screenshots/reclaimed.png).
 
 See [current status and test coverage](docs/STATUS.md), [milestones and open issues](docs/PROGRESS.md) and [asset URLs, SHA-256 pins and licensing](docs/guest-assets.md).

@@ -5,17 +5,25 @@ import { useStore } from 'zustand'
 import type { Game } from '@/game/session'
 import { articles } from '@/content/handbook'
 import { contracts } from '@/content/contracts'
-import { reward } from '@/shared/motion'
+import { reward, stamp } from '@/shared/motion'
 import s from './Brief.module.css'
 
+const lessons: Record<string, string> = {
+  C01: 'Use find records to list paths or grep -r to search contents. Redirect the ID with > and check your file using cat. ',
+  C02: 'BusyBox vi uses Vim-style modes. Press i to insert, Esc for normal mode, then :wq and Enter to save. :q! quits without saving.',
+  C03: 'Read ls -l from left to right. Check owner, group and other permissions. Use id dispatch to inspect groups.',
+  C04: 'Try cc -Wall copy.c -o copy then ./copy sample.bin trial.bin. Use echo $? to see its exit status.',
+}
 export function Brief({
   game,
   read,
   assess,
+  receipt,
 }: {
   game: Game
   read: (id: string) => void
   assess: () => void
+  receipt: () => void
 }) {
   const { selected, phase, status, message, profile, transferring } = useStore(game.store)
   const job = contracts.find((c) => c.id === selected)!
@@ -28,10 +36,16 @@ export function Brief({
   return (
     <div className={s.brief}>
       <div className="flex items-center justify-between">
-        <b className="label">Contract {job.id}</b>
-        <span className={s.stamp}>{paid ? 'Paid' : phase}</span>
+        <b className="label">Transmission // {job.id}</b>
+        <motion.span key={phase} {...(paid ? stamp : {})} className={s.stamp}>
+          {paid ? 'Paid' : phase}
+        </motion.span>
       </div>
       <h1>{job.title}</h1>
+      <article>
+        <small>FROM &nbsp; Mara Chen · Northstar Logistics</small>
+        <p>{job.message}</p>
+      </article>
       <div className={s.pay}>
         <Banknote /> ${job.reward}
         <Star /> +{job.reputation} REP
@@ -47,6 +61,23 @@ export function Brief({
         <BookOpen />
         {articles.find((a) => a.id === job.reference)?.title}
       </button>
+      {active && !profile.dismissed.includes(job.id) && lessons[job.id] && (
+        <aside>
+          <button
+            aria-label="Dismiss tip"
+            className="float-right px-2"
+            onClick={() => game.dismiss(job.id)}
+          >
+            ×
+          </button>
+          <b>FIELD TIP</b> {lessons[job.id]}
+          {job.id === 'C01' && (
+            <button className="underline" onClick={() => read('output')}>
+              Pipes &amp; redirection
+            </button>
+          )}
+        </aside>
+      )}
       {!paid && (
         <details open={show} onToggle={(e) => setShow(e.currentTarget.open)}>
           <summary>
@@ -65,10 +96,20 @@ export function Brief({
       )}
       <div className="mt-auto pt-4">
         {message && (
-          <motion.p role="status" {...reward} className={s.feedback}>
+          <motion.p
+            role="status"
+            {...reward}
+            data-error={phase === 'needs work' || phase === 'recovery'}
+            className={s.feedback}
+          >
             {message}
             {paid && message === 'Payment received' && ` · +$${job.reward}`}
           </motion.p>
+        )}
+        {paid && (
+          <button className={s.link} onClick={receipt}>
+            View receipt ↗
+          </button>
         )}
         {paid ? (
           next ? (

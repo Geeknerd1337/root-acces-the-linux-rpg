@@ -1,6 +1,8 @@
+import { startShift } from './operator'
 import { test, expect } from '@playwright/test'
 test('native x86 compile and run', async ({ page }) => {
   await page.goto('/')
+  await startShift(page)
   await expect(page.getByText('Linux Online')).toBeVisible({ timeout: 40000 })
   await page.getByRole('button', { name: 'Terminal', exact: true }).click()
   const shell = page.locator('.xterm-rows')

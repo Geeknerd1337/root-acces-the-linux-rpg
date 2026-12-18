@@ -1,3 +1,4 @@
+import { startShift, press } from './operator'
 import { test, expect } from '@playwright/test'
 import { createHash } from 'node:crypto'
 
@@ -30,6 +31,7 @@ test('source backups survive reload and reboot inside real Linux', async ({ page
     await expect(screen).toContainText(/restored-42\s*safe/)
   }
   await page.goto('/')
+  await startShift(page)
   await online()
   await command("mkdir -p ledger archive; echo 'int main(void) { return 42; }' > copy.c")
   await command("printf '// caf\\303\\251\\r\\n/* $(touch injected) */' > ledger/record.c")
@@ -47,6 +49,7 @@ test('source backups survive reload and reboot inside real Linux', async ({ page
   await command('echo unsaved > copy.c; touch gone; cat copy.c')
   await expect(screen).toContainText(/unsaved\s*root@atlas/)
   await page.reload()
+  await press(page, 'Continue')
   await online()
   await expect(page.getByText('Restored 3 source files.')).toBeVisible()
   await verify()
@@ -76,8 +79,12 @@ test('source backups survive reload and reboot inside real Linux', async ({ page
         const db = request.result
         const tx = db.transaction('profiles', 'readwrite')
         const store = tx.objectStore('profiles')
-        const get = store.get('source:C07')
-        get.onsuccess = () => store.put({ ...get.result, hash: '0'.repeat(64) }, 'source:C07')
+        const owner = store.get('slot:1')
+        owner.onsuccess = () => {
+          const key = owner.result.id + ':source:C07'
+          const get = store.get(key)
+          get.onsuccess = () => store.put({ ...get.result, hash: '0'.repeat(64) }, key)
+        }
         tx.oncomplete = () => {
           db.close()
           resolve()
@@ -87,6 +94,7 @@ test('source backups survive reload and reboot inside real Linux', async ({ page
     })
   })
   await page.reload()
+  await press(page, 'Continue')
   await online()
   await expect(page.getByText(/Could not restore C07/)).toBeVisible()
   await command('sha256sum copy.c; ls archive/archive.c ledger/record.c')
@@ -101,6 +109,7 @@ test('source backups survive reload and reboot inside real Linux', async ({ page
   await click('Reset profile and Linux')
   await online()
   await page.reload()
+  await press(page, 'Continue')
   await online()
   await click('Backups')
   await expect(page.getByText('No backup yet')).toHaveCount(3)
@@ -121,6 +130,7 @@ test('rejected files and cancelled replacements preserve the last good backup', 
     await page.keyboard.press('Enter')
   }
   await page.goto('/')
+  await startShift(page)
   await expect(page.getByText('Linux Online')).toBeVisible({ timeout: 40000 })
   await click('Backups')
   await click('Back up copy.c')

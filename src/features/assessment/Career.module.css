@@ -1,0 +1,52 @@
+.map {
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  padding: 20px 9px;
+  background: var(--grid), var(--desktop);
+  border: 1px solid var(--edge);
+  position: relative;
+}
+.map:before {
+  content: '';
+  position: absolute;
+  top: 20%;
+  bottom: 20%;
+  width: 1px;
+  background: var(--cyan);
+}
+.map div:not(.branch),
+.map button {
+  padding: 10px 12px;
+  border: 1px solid var(--success);
+  color: var(--success);
+  background: var(--frame);
+  text-align: center;
+  position: relative;
+}
+.map button {
+  border-color: currentColor;
+  color: var(--cyan);
+}
+.map > button {
+  color: var(--advanced);
+}
+.map svg {
+  margin: auto;
+  width: 20px;
+}
+.branch {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+}
+.branch:before {
+  content: '';
+  position: absolute;
+  background: var(--cyan);
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+}

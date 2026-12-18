@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "assets": "node scripts/assets.mjs && node scripts/overlay.mjs",
     "dev": "vite",
@@ -12,7 +15,7 @@
     "test": "vitest run src",
     "test:e2e": "playwright test",
     "predev": "node scripts/overlay.mjs",
-    "prebuild": "node scripts/overlay.mjs",
+    "prebuild": "npm run assets",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -1,6 +1,4 @@
-import { openDB } from 'idb'
-import { openLibrary, sourceKey } from './backups'
-import { sourceIds } from '@/runtime/sources'
+import { stages } from '@/game/orientation'
 import { topics } from '@/content/archivist'
 import { contracts } from '@/content/contracts'
 import { initial, type Profile } from '@/game/profile'
@@ -10,6 +8,15 @@ export function decode(data: unknown): Profile {
   let p = data as Profile
   // Older saves predate the later jobs. Preserve their wallet and hint history.
   if (p?.version === 1 && p.hints && typeof p.hints === 'object' && !Array.isArray(p.hints)) {
+    if (!Object.hasOwn(p, 'stage'))
+      p = {
+        stage: 'ready',
+        delivery: 0,
+        bookmarks: [],
+        dismissed: [],
+        sound: initial().sound,
+        ...(data as Partial<Profile>),
+      } as Profile
     const defaults: Partial<Profile['hints']> = { C04: 0, C05: 0, C06: 0, C07: 0 }
     if (!Object.hasOwn(p, 'archivist')) p = { ...p, archivist: initial().archivist }
     p = { ...p, hints: { ...defaults, ...p.hints } }
@@ -42,41 +49,20 @@ export function decode(data: unknown): Profile {
           i > p.archivist.passed ? 0 : Number.MAX_SAFE_INTEGER,
         ),
     ) ||
+    !stages.includes(p.stage) ||
+    !integer(p.delivery, -1, 60) ||
+    !Array.isArray(p.bookmarks) ||
+    p.bookmarks.some((id) => typeof id !== 'string') ||
+    !Array.isArray(p.dismissed) ||
+    p.dismissed.some((id) => typeof id !== 'string') ||
+    !p.sound ||
+    typeof p.sound.muted !== 'boolean' ||
+    !integer(p.sound.music, 0, 100) ||
+    !integer(p.sound.effects, 0, 100) ||
+    !integer(p.sound.ambience, 0, 100) ||
     !p.hints ||
     contracts.some(({ id }) => !integer(p.hints[id], 0, 4))
   )
     throw Error('Invalid profile')
   return p
-}
-export async function load() {
-  try {
-    const db = await openDB('unixrpg', 1, {
-      upgrade(db) {
-        db.createObjectStore('profiles')
-      },
-    })
-    const profile = decode(await db.get('profiles', 'operator'))
-    const library = await openLibrary(db).catch(() => undefined)
-    return {
-      profile,
-      library,
-      save: async (p: Profile, fullReset = false) => {
-        const tx = db.transaction('profiles', 'readwrite')
-        await Promise.all([
-          tx.store.put(p, 'operator'),
-          ...(fullReset ? sourceIds.map((id) => tx.store.delete(sourceKey(id))) : []),
-          tx.done,
-        ])
-      },
-      warning: library ? '' : 'Source storage unavailable. Existing backups preserved.',
-    }
-  } catch {
-    return {
-      profile: initial(),
-      library: undefined,
-      save: async () => {},
-      warning:
-        'Profile unreadable or incompatible. Existing data preserved. Playing without saves.',
-    }
-  }
 }

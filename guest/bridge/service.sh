@@ -6,6 +6,11 @@ while read -r version key action target extra; do
   case "$key" in ''|*[!0-9]*) continue;; esac
   result=error
   case "$action:$target" in
+    exercise:location)
+      result=missing
+      if [ ! -L /work/location ] && [ -f /work/location ] &&
+         [ "$(head -c 64 /work/location)" = /work ]; then result=ok; fi
+      ;;
     resize:*)
       case "$target:$extra" in *[!0-9:]*) continue;; esac
       stty rows "$target" cols "$extra" </dev/ttyS0 2>/dev/null && result=ok

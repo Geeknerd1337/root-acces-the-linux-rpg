@@ -1,3 +1,4 @@
+import { startShift, press, firstMail } from './operator'
 import { writeArchive } from './archive-solutions'
 import { test, expect } from '@playwright/test'
 
@@ -8,11 +9,13 @@ test('missing image, reboot, interrupted job, reset', async ({ page }) => {
   page.on('pageerror', (e) => errors.push(e.message))
   await page.route('**/vm/operator.cpio', (route) => route.abort(), { times: 1 })
   await page.goto('/')
+  await startShift(page)
   await expect(page.getByText('Linux Offline')).toBeVisible()
   page.on('dialog', (d) => d.accept())
   await click('Settings')
   await click('Reboot Linux')
   await ready()
+  await firstMail(page)
   await click('Accept contract')
   await expect(page.getByRole('button', { name: 'Submit work' })).toBeEnabled()
   await page.getByText('Free hints').click()
@@ -23,6 +26,7 @@ test('missing image, reboot, interrupted job, reset', async ({ page }) => {
   await page.keyboard.press('Enter')
   await expect(page.locator('.xterm-rows')).toContainText('records')
   await page.reload()
+  await press(page, 'Continue')
   await ready()
   await expect(page.getByText(/Guest files were cleared/)).toBeVisible()
   await expect(page.getByText('1 / 4')).toBeVisible()

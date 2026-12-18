@@ -1,0 +1,48 @@
+.settlement {
+  position: absolute;
+  bottom: 3%;
+  left: 2%;
+  background: var(--grid), #100f0a;
+  border: 1px solid var(--accent);
+  box-shadow:
+    0 0 22px #ffac292e,
+    0 12px 35px #000;
+  padding: 14px 20px;
+  color: var(--accent);
+  width: min(405px, 93%);
+  z-index: 5;
+}
+.settlement div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: bold;
+  font-size: 1.18em;
+}
+.settlement div:nth-of-type(2) {
+  font-size: 1.34em;
+  margin-bottom: 8px;
+}
+.settlement p {
+  margin: 8px 0 18px;
+  color: var(--ink);
+}
+.settlement strong {
+  position: absolute;
+  right: 16px;
+  bottom: 10px;
+  border: 2px double;
+  padding: 2px 7px;
+  rotate: -5deg;
+  letter-spacing: 0.08em;
+}
+.settlement button {
+  color: var(--ink);
+}
+.receipt strong {
+  display: block;
+  border-block: 1px dashed var(--accent);
+  color: var(--accent);
+  padding: 15px 0;
+  font-size: 1.2em;
+}

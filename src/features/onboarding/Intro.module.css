@@ -1,0 +1,33 @@
+.intro {
+  height: 100dvh;
+  background: #000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 6vw;
+}
+.intro section {
+  width: min(94vw, 450px);
+  border-left: 2px solid var(--cyan);
+  padding: 24px;
+  background: #030b12;
+}
+.intro h1 {
+  font-size: 1.8em;
+  color: var(--accent);
+  margin: 18px 0;
+}
+.intro p {
+  min-height: 8em;
+  font-size: 1.12em;
+  line-height: 1.65;
+}
+.intro footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.intro footer button:last-child {
+  width: auto;
+  padding-inline: 24px;
+}

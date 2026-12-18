@@ -1,5 +1,21 @@
 export const articles = [
   {
+    id: 'commands',
+    title: 'Command cheat sheet',
+    body: `pwd       print working directory
+ls -la    list all names and modes
+cd /work  return to your work area
+cat FILE  display a text file
+find .    list paths below here
+grep -r WORD .   search file contents
+id USER   inspect groups
+cc x.c -o x      compile C
+./x       run the program
+echo $?   inspect exit status
+
+Try pwd > /work/location and cat /work/location. The shell opens the destination before starting pwd. See Pipes & redirection before overwriting a file.`,
+  },
+  {
     id: 'paths',
     title: 'Paths & navigation',
     body: `Start with pwd to print your working directory. ls -la includes hidden names and shows permissions. cd /work takes you to the jobs directory.

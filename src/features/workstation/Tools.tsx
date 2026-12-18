@@ -1,7 +1,10 @@
+import { motion } from 'motion/react'
+import { equipment } from '@/shared/motion'
 import { useEffect, useRef } from 'react'
 import { useStore } from 'zustand'
 import { X, Palette, RotateCcw } from 'lucide-react'
 import type { Game } from '@/game/session'
+import { Mixer } from './Mixer'
 import { Backups } from './Backups'
 import s from './Tools.module.css'
 
@@ -10,11 +13,13 @@ export function Tools({
   view,
   close,
   children,
+  leave,
 }: {
   game: Game
   view: string
   close: () => void
   children: React.ReactNode
+  leave: () => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const { profile: p, warning, transferring, status } = useStore(game.store)
@@ -49,14 +54,14 @@ export function Tools({
             <h2>
               <Palette /> Harbor dusk
             </h2>
-            <p>A navy and copper finish for your workstation. Cosmetic only.</p>
-            <div className={s.swatch} data-theme="dusk">
-              ROOT ACCESS_
-            </div>
+            <p>Violet window frames, copper controls and a new phosphor palette. Cosmetic only.</p>
+            <motion.div key={String(p.dusk)} {...equipment} className={s.swatch} data-theme="dusk">
+              ROOT ACCESS_ {p.dusk ? '· Installed' : ''}
+            </motion.div>
             <p>Balance ${p.cash} · In-game funds</p>
             {p.owned ? (
               <button className="primary" onClick={() => game.patch({ dusk: !p.dusk })}>
-                {p.dusk ? 'Use classic olive' : 'Use Harbor dusk'}
+                {p.dusk ? 'Use Midnight' : 'Use Harbor dusk'}
               </button>
             ) : (
               <button className="primary" disabled={p.cash < 120} onClick={() => game.buy()}>
@@ -69,6 +74,7 @@ export function Tools({
         ) : view === 'Settings' ? (
           <>
             <h2>Workstation settings</h2>
+            <Mixer sound={p.sound} change={(sound) => game.patch({ sound })} />
             <p>
               {warning ||
                 'This browser keeps your profile, notebook and source backups. Reload or reboot clears other Linux files and resets active jobs.'}
@@ -79,7 +85,7 @@ export function Tools({
             </p>
             <button
               className="option"
-              disabled={transferring || status === 'Booting'}
+              disabled={transferring || status === 'Booting' || status === 'Off'}
               onClick={() => restart(false)}
             >
               <RotateCcw />
@@ -91,6 +97,9 @@ export function Tools({
               onClick={() => restart(true)}
             >
               Reset profile and Linux
+            </button>
+            <button className="option" disabled={transferring} onClick={leave}>
+              Return to title
             </button>
           </>
         ) : (

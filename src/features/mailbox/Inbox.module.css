@@ -1,84 +1,54 @@
-.inbox {
-  display: flex;
-  flex-direction: column;
-  background: var(--frame);
-  overflow: auto;
-}
-.inbox button {
+.inbox h1,
+.transmission,
+.item {
   display: flex;
   align-items: center;
   gap: 12px;
-  text-align: left;
-  padding: 3px 14px;
-  width: 100%;
+}
+.inbox h1 {
+  text-transform: uppercase;
+  color: var(--cyan);
+  font-size: 1.2em;
+  margin-bottom: 20px;
   border-bottom: 1px solid var(--edge);
-  box-shadow: var(--bevel);
+  padding-bottom: 12px;
 }
-.inbox button[aria-pressed='true'] {
-  background: var(--selected);
-  box-shadow: inset 4px 0 var(--accent);
+.inbox p {
+  margin: 12px 0;
+  color: var(--muted);
+}
+.inbox h2 {
+  margin: 28px 0 10px;
+}
+.transmission,
+.item {
+  width: 100%;
+  text-align: left;
+  padding: 14px 9px;
+}
+.transmission {
+  background: var(--shade);
+  border: 1px solid var(--accent);
   color: var(--accent);
 }
-.inbox button:disabled {
-  color: var(--muted);
-  opacity: 1;
+.transmission span {
+  flex: 1;
 }
-.inbox button svg {
-  width: 19px;
-}
-.inbox small {
+.transmission small,
+.transmission strong {
   display: block;
-  font-size: 13px;
-  margin-top: 2px;
-  color: var(--muted);
 }
-.inbox b {
-  margin-left: auto;
-  font: 14px var(--mono);
-}
-.inbox article {
-  margin: auto 12px 12px;
-  background: var(--panel);
-  border: 1px solid var(--edge);
-  box-shadow: var(--bevel);
-}
-.body {
-  padding: 14px;
-}
-.body svg {
-  color: var(--accent);
-}
-.body p {
-  margin: 8px 0;
-  line-height: 1.45;
+.transmission small {
   color: var(--ink);
 }
-@media (max-height: 790px), (max-width: 1150px) {
-  .inbox button:not([aria-pressed='true']) small {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .inbox button {
-    padding: 3px 11px;
-    gap: 8px;
-  }
-  .body {
-    padding: 12px;
-  }
-  .body p {
-    margin: 8px 0 0;
-    line-height: 1.4;
-  }
-  .body > span {
-    display: none;
-  }
-  .inbox article {
-    margin: auto 9px 9px;
-  }
-  .inbox button:last-of-type {
-    margin-bottom: 5px;
-  }
+.item {
+  border-bottom: 1px solid var(--edge);
+}
+.item svg {
+  width: 16px;
+  color: var(--success);
+}
+.item b {
+  margin-left: auto;
+  color: var(--accent);
 }

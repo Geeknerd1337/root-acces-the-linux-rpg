@@ -1,7 +1,9 @@
+import { startShift } from './operator'
 import { test, expect } from '@playwright/test'
 
 test('Linux tmpfs retains an unlinked file until the last close', async ({ page }) => {
   await page.goto('/')
+  await startShift(page)
   await expect(page.getByText('Linux Online')).toBeVisible({ timeout: 40000 })
   const screen = page.locator('.xterm-rows')
   await expect(screen).toContainText('root@atlas')

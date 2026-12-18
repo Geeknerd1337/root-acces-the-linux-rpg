@@ -3,4 +3,5 @@ dist/
 public/vm/
 test-results/
 playwright-report/
+.vercel/
 *.log

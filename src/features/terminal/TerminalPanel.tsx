@@ -2,24 +2,33 @@ import { useEffect, useRef, useState, useImperativeHandle, type Ref } from 'reac
 import { Terminal } from '@xterm/xterm'
 import { FitAddon } from '@xterm/addon-fit'
 import '@xterm/xterm/css/xterm.css'
-import { Minus, Plus, SquareTerminal } from 'lucide-react'
+import { Power, Maximize2, Minimize2, Minus, Plus, SquareTerminal } from 'lucide-react'
 import type { GuestRuntime } from '@/runtime/GuestRuntime'
 import s from './TerminalPanel.module.css'
 
 export function TerminalPanel({
   guest,
+  wide,
   status,
   font,
   change,
   ref,
+  onFocus,
+  power,
+  dusk,
 }: {
   ref: Ref<{ focus: () => void }>
   guest: GuestRuntime
+  wide: boolean
   status: string
+  power: () => void
+  onFocus: () => void
+  dusk: boolean
   font: number
   change: (font: number) => void
 }) {
   const host = useRef<HTMLDivElement>(null)
+  const [zoom, setZoom] = useState(false)
   const [size, setSize] = useState('')
   const live = useRef<{ term: Terminal; fit: FitAddon } | null>(null)
   useImperativeHandle(ref, () => ({ focus: () => live.current?.term.focus() }), [])
@@ -80,19 +89,56 @@ export function TerminalPanel({
       live.current.fit.fit()
     }
   }, [font])
+  useEffect(() => {
+    const view = live.current
+    if (!view) return
+    const style = getComputedStyle(host.current!)
+    view.term.options.theme = {
+      ...view.term.options.theme,
+      background: style.getPropertyValue('--screen').trim(),
+      foreground: style.getPropertyValue('--phosphor').trim(),
+      blue: style.getPropertyValue('--sky').trim(),
+    }
+  }, [dusk])
   return (
-    <section id="terminal" className={s.panel} aria-label="Linux terminal">
+    <section
+      data-wide={wide}
+      data-off={status === 'Off'}
+      data-zoom={zoom}
+      id="terminal"
+      className={s.panel}
+      aria-label="Linux terminal"
+    >
       <header className="bar">
         <SquareTerminal />
-        Terminal<span className="ml-auto mono">ttyS0</span>
+        ttyS0 — atlas <span className="ml-auto mono">ATLAS/OS</span>
+        <button
+          aria-label={zoom ? 'Restore terminal size' : 'Maximize terminal'}
+          onClick={() => {
+            setZoom(!zoom)
+            live.current?.term.focus()
+          }}
+        >
+          {zoom ? <Minimize2 /> : <Maximize2 />}
+        </button>
       </header>
       <div className={s.screen}>
         {status !== 'Online' && (
           <div role="status" className={s.overlay}>
-            {status === 'Booting' ? 'Starting Linux…' : 'Guest unavailable. Reboot in Settings.'}
+            <img src="/mark.svg" alt="ATLAS" />
+            {status === 'Off' ? (
+              <button onClick={power}>
+                <Power />
+                Power on
+              </button>
+            ) : status === 'Booting' ? (
+              'Starting Linux and checking backups…'
+            ) : (
+              'Guest unavailable. Reboot in Settings.'
+            )}
           </div>
         )}
-        <div ref={host} className={s.host} />
+        <div onFocus={onFocus} ref={host} className={s.host} />
       </div>
       <footer className="flex items-center gap-2 mono">
         <span>ash</span>

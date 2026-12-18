@@ -1,0 +1,196 @@
+.menu {
+  height: 100dvh;
+  min-height: 550px;
+  position: relative;
+}
+.crt {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: min(90vw, 660px);
+  height: min(86vh, 530px);
+  border: 1px solid var(--edge);
+  background:
+    repeating-linear-gradient(#0000 0 3px, #0002 3px 4px),
+    radial-gradient(ellipse, #061e21, #020f11 67%, #000);
+  border-radius: 5%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 5%;
+  color: var(--cyan);
+  font-size: clamp(15px, min(1.4vw, 2.65vh), 34px);
+}
+.crt h1 {
+  color: #c1f7ef;
+  margin: 1.7vh 0 2.7vh;
+  filter: drop-shadow(0 0 7px #73e4d327);
+}
+.brand,
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.6em;
+  letter-spacing: 0.1em;
+}
+.brand img {
+  width: 1.7em;
+}
+.foot {
+  justify-content: space-between;
+  color: #76a59f;
+  font-size: 0.53em;
+  margin-top: 2.3vh;
+}
+.crt nav {
+  display: grid;
+  gap: 0.1vh;
+}
+.crt nav button {
+  display: flex;
+  align-items: center;
+  padding: 0.24vh 10px;
+  gap: 10px;
+  text-align: left;
+  line-height: 1.45;
+}
+.crt nav svg {
+  opacity: 0;
+  width: 1em;
+}
+.crt nav button:is(:hover, :focus-visible),
+.crt nav:not(:has(:hover, :focus-visible)) button:first-child {
+  color: #100d08;
+  background: var(--accent);
+  font-weight: bold;
+}
+.crt button:is(:hover, :focus-visible) svg,
+.crt nav:not(:has(:hover, :focus-visible)) button:first-child svg {
+  opacity: 1;
+}
+.crt small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-left: auto;
+}
+.led {
+  position: absolute;
+  bottom: 6%;
+  right: 6%;
+  width: 0.6vw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 10px var(--success);
+  animation: pulse 3s infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+.menu:has(.window) .crt {
+  visibility: hidden;
+}
+.wait {
+  color: var(--muted);
+}
+.wait span {
+  color: var(--accent);
+}
+.window {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: min(520px, 94vw);
+  max-height: 94vh;
+  overflow: auto;
+  border: 1px solid var(--cyan);
+  box-shadow: var(--shadow);
+  background: var(--grid), var(--frame);
+}
+.body {
+  padding: clamp(14px, 1.6vw, 30px);
+}
+.body h2 {
+  font-size: 1.4em;
+  margin-bottom: 18px;
+  color: var(--cyan);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.body p {
+  margin-top: 14px;
+}
+.body form input {
+  display: block;
+  width: 100%;
+  margin: 10px 0 18px;
+}
+.slot {
+  display: flex;
+  margin: 10px 0;
+  background: var(--desktop);
+  border: 1px solid var(--edge);
+}
+.slot:hover {
+  border-color: var(--cyan);
+}
+.slot button {
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.slot button:first-child {
+  flex: 1;
+  text-align: left;
+}
+.slot small,
+.slot strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.slot strong {
+  color: var(--accent);
+  font-size: 1.18em;
+}
+.slot small {
+  color: var(--muted);
+}
+.slot svg {
+  width: 17px;
+  flex: none;
+}
+.slot button:first-child svg {
+  width: 35px;
+  height: 35px;
+  color: var(--cyan);
+}
+.menu > p {
+  position: absolute;
+  bottom: 1%;
+  left: 5%;
+  padding: 10px;
+  background: var(--desktop);
+}
+@media (max-width: 900px), (max-height: 600px) {
+  .window,
+  .crt {
+    width: min(90vw, 540px);
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+  }
+  .crt {
+    height: 420px;
+  }
+  .led {
+    display: none;
+  }
+}

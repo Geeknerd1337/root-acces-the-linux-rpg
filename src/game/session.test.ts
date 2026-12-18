@@ -6,6 +6,7 @@ import type { GuestRuntime } from '@/runtime/GuestRuntime'
 import type { Library, Backup } from './backups'
 function harness(library?: Library) {
   const guest: GuestRuntime = {
+    exercise: vi.fn(),
     boot: vi.fn().mockResolvedValue(undefined),
     dispose: vi.fn(),
     capture: vi.fn(),

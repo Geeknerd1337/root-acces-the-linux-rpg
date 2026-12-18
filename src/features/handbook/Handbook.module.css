@@ -1,42 +1,409 @@
-.manual h1,
-.manual h2 {
-  font:
-    bold 26px Georgia,
-    serif;
-  margin-bottom: 18px;
-}
-.manual h2 {
-  font-size: 22px;
-  margin-top: 18px;
-}
-.manual input,
-.manual textarea {
-  background: var(--shade);
-  border: 1px solid var(--rule);
-  width: 100%;
-  padding: 10px;
-  margin-bottom: 14px;
-}
-.manual button {
+.book {
+  --stock: #f4ecd6;
+  --ink: #28251d;
+  --cyan: #275563;
+  --success: #165340;
+  --desktop: #e6dcc1;
+  --rule: #998a70;
+  --selected: #d7c99d;
+  --print: #923f29;
+  position: absolute;
+  z-index: 5;
+  right: 1.45%;
+  width: 30.3%;
+  top: calc(11% + 44px);
+  height: calc(79% - 44px);
   display: flex;
+  flex-direction: column;
+  padding: 0 12px 7px 32px;
+  background: linear-gradient(
+    90deg,
+    #af976e 0,
+    #eadbb7 12px,
+    #d1bf98 16px,
+    #f2e6c9 32px,
+    var(--stock) 46%,
+    #f3e9d1 98%,
+    #d4c098 100%
+  );
+  color: var(--ink);
+  font:
+    clamp(14px, 1vw, 17px)/1.46 'Courier New',
+    monospace;
+  border-radius: 4px 8px 10px 2px;
+  box-shadow:
+    0 1px 0 #998661,
+    0 3px 0 #ded0b3,
+    0 4px 0 #756445,
+    0 6px 0 #d2c4a5,
+    0 9px 0 #855342,
+    0 26px 54px #000b,
+    -6px 0 18px #0005;
+  color-scheme: light;
+}
+.book:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.18;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(32deg, #9f886522 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(106deg, transparent 0 3px, #b9a58324 4px);
+}
+.book svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.book button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+}
+.book button:hover:enabled {
+  background-color: #99733524;
+  color: #762914;
+}
+.book :focus-visible {
+  outline-color: #a23512;
+}
+.binding {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 25px;
+  background: linear-gradient(
+    90deg,
+    #673c2b,
+    #ac6342 12%,
+    #93402a 55%,
+    #632717 61%,
+    #c07958 68%,
+    #88432c 77%,
+    #a08762 80%,
+    transparent
+  );
+  border-radius: 4px 0 0 2px;
+}
+.grip,
+.binding,
+.plate {
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.grip:active,
+.binding:active,
+.plate:active {
+  cursor: grabbing;
+}
+.strip,
+.turns,
+.tabs,
+.issue,
+.running,
+.search {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
-  width: 100%;
-  text-align: left;
-  padding: 13px 0;
-  border-bottom: 1px dashed var(--rule);
+}
+.strip,
+.turns {
+  gap: 6px;
+  border-bottom: 1px solid #685939;
+  flex: none;
+  font-weight: bold;
+  font-size: 0.9em;
+  margin: 3px 6px 0;
+}
+.strip button,
+.turns button {
+  padding: 4px;
+}
+.strip .grip {
+  flex: 1;
+  letter-spacing: 0.06em;
+}
+.leaves {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  /* Keep the perspective projection inside the binding. Individual leaves still scroll. */
+  overflow: clip;
+  perspective: 1150px;
+}
+.leaf {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px 12px 12px 6px;
+  scrollbar-color: #90795488 transparent;
+}
+.cover {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  padding: 0 3%;
+}
+.cover b,
+.cover small {
+  display: block;
+  letter-spacing: 0.1em;
+  font-size: 0.9em;
+}
+.cover small {
+  font-size: 0.77em;
+}
+.cover h1 {
+  font:
+    900 clamp(33px, 3.6vw, 72px)/0.95 Arial,
+    sans-serif;
+  letter-spacing: -0.058em;
+  border-top: 8px solid var(--print);
+  padding-top: 0.23em;
+}
+.cover h2 {
+  font-size: 1em;
+  letter-spacing: 0.025em;
   font-weight: bold;
 }
-.manual svg {
-  width: 18px;
-  height: 18px;
+.plate {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 11px, #734e2a13 11px 12px),
+    repeating-linear-gradient(90deg, transparent 0 11px, #734e2a13 11px 12px);
+  color: var(--print);
+  border-block: 1px solid;
+  padding: 6% 0;
 }
-.manual article,
-.manual textarea {
+.plate svg,
+.article svg[role='img'] {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.issue {
+  font-size: 0.9em;
+  font-weight: bold;
+}
+.issue strong {
+  color: var(--print);
+  border: 2px solid currentColor;
+  padding: 4px 8px;
+  rotate: -4deg;
+  letter-spacing: 0.08em;
+}
+.cover .read {
+  background: var(--print);
+  color: #fff8e8;
+  justify-content: center;
+  font-weight: 700;
+  padding: 9px;
+  box-shadow: 0 2px 0 #693220;
+}
+.tabs {
+  position: absolute;
+  left: 8%;
+  right: 1%;
+  top: calc(100% + 6px);
+  gap: 3px;
+  font: 700 clamp(11px, 0.88vw, 15px)/1 var(--mono);
+}
+.tabs button {
+  background: #c9bd9a;
+  box-shadow:
+    inset 0 4px 5px #40200260,
+    0 4px 5px #0006;
+  padding: 3px 5px;
+  justify-content: center;
+  border-radius: 0 0 5px 5px;
+  flex: 1;
+  color: #322819;
+}
+.tabs button:nth-child(2) {
+  background: #dfb461;
+}
+.tabs button:nth-child(3) {
+  background: #d38c6d;
+}
+.tabs button:nth-child(4) {
+  background: #a9bbac;
+}
+.tabs button[aria-pressed='true'],
+.tabs button:hover:enabled {
+  background: #f8eccc;
+  color: #702917;
+}
+.folio {
+  touch-action: none;
+  cursor: ew-resize;
+  user-select: none;
+  flex: 1;
+  text-align: center;
+  padding: 6px 0;
+}
+.folio:hover {
+  background: #99733524;
+}
+.turns {
+  border-block: 1px solid #6e6044;
+  margin-top: 4px;
+}
+.running {
+  font-size: 0.86em;
+  color: var(--print);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.running button {
+  padding: 0 6px;
+}
+.article h2,
+.contents h2,
+.notes {
+  font:
+    700 1.55em/1.1 Georgia,
+    serif;
+}
+.article h2,
+.contents h2 {
+  margin: 10px 0 16px;
+  padding-bottom: 9px;
+  border-bottom: 3px double #81694a;
+}
+.article p {
+  margin: 13px 0;
+  font:
+    1.11em/1.48 Georgia,
+    serif;
+  overflow-wrap: anywhere;
+}
+.article pre {
+  background: #e8ddbf;
+  border-left: 3px solid var(--print);
+  padding: 10px;
+  font: 0.96em/1.45 var(--mono);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font: 15px/1.52 var(--mono);
 }
-.manual textarea {
-  height: 280px;
-  margin-top: 15px;
+.article figure,
+.lab {
+  margin-top: 20px;
+  border: 1px solid var(--rule);
+  padding: 12px;
+}
+.article figcaption {
+  text-align: center;
+  font-size: 0.85em;
+  font-style: italic;
+  margin-top: 10px;
+}
+.search {
+  border: 1px solid var(--rule);
+  padding-left: 8px;
+}
+.search input[type='search'] {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  padding: 6px;
+}
+.contents h3 {
+  margin: 12px 0 3px;
+  color: var(--print);
+  font-weight: bold;
+  font-size: 0.86em;
+  text-transform: uppercase;
+}
+.row {
+  width: 100%;
+  text-align: left;
+  font: 1em/1.15 var(--mono);
+}
+.row i {
+  flex: 1;
+  border-bottom: 1px dotted #857756;
+}
+.replay {
+  margin: 16px 0;
+  text-decoration: underline;
+  font-weight: bold;
+  color: var(--print);
+}
+.notes {
+  display: block;
+  height: 100%;
+  padding-top: 12px;
+}
+.notes textarea {
+  display: block;
+  width: 100%;
+  height: calc(100% - 40px);
+  margin-top: 12px;
+  background: repeating-linear-gradient(transparent 0 27px, #62789166 27px 28px);
+  border: none;
+  font: 16px/28px var(--mono);
+  padding: 0;
+  resize: none;
+}
+.lab div {
+  display: flex;
+  align-items: center;
+  margin-top: 9px;
+  gap: 7px;
+}
+.lab button {
+  padding: 3px 8px;
+  border: 1px solid var(--rule);
+}
+.lab button[aria-pressed='true'] {
+  background: var(--cyan);
+  color: white;
+}
+.lab button:first-of-type {
+  margin-left: auto;
+}
+.lab code {
+  display: block;
+  margin-top: 10px;
+}
+@media (max-width: 1240px) {
+  .book {
+    right: 1%;
+    width: 33.5%;
+    top: calc(9% + 42px);
+    height: calc(83% - 42px);
+    padding-left: 26px;
+    padding-right: 6px;
+  }
+  .tabs {
+    left: 3%;
+  }
+  .cover b {
+    font-size: 0.8em;
+  }
+}
+@media (max-width: 900px) {
+  .book {
+    position: fixed;
+    top: 6dvh;
+    right: 4%;
+    width: min(92vw, 455px);
+    height: 82dvh;
+  }
+}
+@media (max-height: 740px) {
+  .plate {
+    padding: 2% 0;
+  }
+  .plate svg {
+    max-height: 17vh;
+  }
+  .cover h1 {
+    font-size: 36px;
+  }
 }

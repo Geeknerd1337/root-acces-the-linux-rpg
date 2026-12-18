@@ -1,3 +1,4 @@
+import { startShift, press, firstMail } from './operator'
 import { writeArchive } from './archive-solutions'
 import { test, expect } from '@playwright/test'
 
@@ -9,6 +10,7 @@ test('real Linux shift', async ({ page, browser }) => {
   })
   const start = Date.now()
   await page.goto('/')
+  await startShift(page)
   const button = (name: string) => page.getByRole('button', { name, exact: true }).first()
   const click = (name: string) => button(name).click()
   const online = () => expect(page.getByText('Linux Online')).toBeVisible({ timeout: 40000 })
@@ -35,6 +37,7 @@ test('real Linux shift', async ({ page, browser }) => {
   await online()
   console.log('Chrome', browser.version(), 'boot ms', Date.now() - start)
   await expect(shell).toContainText('root@atlas')
+  await firstMail(page)
   for (const [width, height] of [
     [1440, 900],
     [1280, 720],
@@ -60,8 +63,13 @@ test('real Linux shift', async ({ page, browser }) => {
   await expect(page.getByRole('status')).toContainText('missing')
   await cash(100)
   await click('Handbook')
+  await click('Open handbook')
   await page.getByRole('searchbox').fill('grep')
-  await click('Finding files & text')
+  await page
+    .getByRole('complementary', { name: 'Operator’s handbook' })
+    .getByRole('button', { name: 'Finding files & text' })
+    .click()
+  await expect(page.getByRole('heading', { name: 'Finding files & text' })).toBeVisible()
   await command('echo wrong > out/invoice.txt; sleep 30')
   await expect(shell).toContainText('sleep 30')
   await page.keyboard.press('Control+c')
@@ -259,6 +267,7 @@ test('real Linux shift', async ({ page, browser }) => {
   await expect(shell).toContainText('-rw-------')
   await saveSource('C07', 'archive.c')
   await page.reload()
+  await press(page, 'Continue')
   await online()
   await expect(feedback).toContainText('Restored 3 source files.')
   await cash(730)
@@ -306,6 +315,7 @@ test('real Linux shift', async ({ page, browser }) => {
   await click('Notebook')
   await page.getByRole('textbox', { name: 'Notebook' }).fill('paid')
   await page.reload()
+  await press(page, 'Continue')
   await online()
   await cash(880)
   await expect(page.getByText('All 7 contracts paid.')).toBeVisible()
@@ -320,7 +330,7 @@ test('real Linux shift', async ({ page, browser }) => {
   await expect(page.getByRole('textbox', { name: 'Notebook' })).toHaveValue('paid')
   await click('Assessment')
   await expect(page.getByText(/Understood/)).toBeVisible()
-  await click('Archivist assessment')
+  await dialog.getByRole('button', { name: 'Archivist assessment' }).click()
   await expect(dialog).toContainText('Archivist certified')
   await expect(dialog).toContainText('2 tries')
   expect(errors).toEqual([])

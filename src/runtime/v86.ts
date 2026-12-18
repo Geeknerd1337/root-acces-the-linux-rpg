@@ -85,6 +85,9 @@ export class Linux implements GuestRuntime {
     )
     return result
   }
+  exercise() {
+    return this.enqueue((channel) => channel.request('exercise location'))
+  }
   capture(id: SourceId) {
     return this.enqueue((channel) => capture(channel, id))
   }

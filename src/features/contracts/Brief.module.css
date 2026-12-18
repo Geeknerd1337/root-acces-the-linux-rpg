@@ -6,17 +6,23 @@
 .stamp {
   font: bold 12px var(--mono);
   border: 1px solid;
-  padding: 3px 7px;
-  color: var(--seal);
+  padding: 3px 6px;
+  color: var(--accent);
   text-transform: uppercase;
-  transform: rotate(-3deg);
 }
 .brief h1 {
-  font:
-    bold clamp(25px, 2.25vw, 36px)/1.12 Georgia,
-    serif;
-  letter-spacing: -1px;
-  margin: 16px 0;
+  font-size: 1.5em;
+  color: var(--accent);
+  margin: 10px 0;
+}
+.brief article small {
+  display: block;
+  color: var(--muted);
+  padding: 6px 0;
+  border-block: 1px solid var(--edge);
+}
+.brief article p {
+  margin: 14px 0;
 }
 .pay,
 .link,
@@ -24,88 +30,81 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  font-weight: bold;
 }
 .pay {
-  font: bold 16px var(--mono);
-  border-block: 3px double var(--rule);
-  padding: 12px 0;
-  margin-bottom: 25px;
+  color: var(--accent);
+  font-size: 1.14em;
+  padding: 9px 0;
+  border-block: 1px solid var(--edge);
+  margin-bottom: 15px;
 }
 .pay svg + svg {
-  margin-left: 15px;
+  margin-left: 18px;
 }
 .brief svg {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
   flex-shrink: 0;
 }
 .task {
   display: flex;
   gap: 10px;
-  margin-top: 14px;
-  line-height: 1.55;
+  margin-top: 9px;
   overflow-wrap: anywhere;
 }
 .task b {
-  background: var(--print);
-  color: var(--paper);
+  color: var(--cyan);
+  border: 1px solid var(--rule);
   width: 21px;
   height: 21px;
   flex-shrink: 0;
   text-align: center;
-  font: bold 13px/21px var(--mono);
-  margin-top: 2px;
+  font: 13px/19px var(--mono);
 }
 .link {
-  margin: 20px 0;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  color: var(--seal);
+  margin: 13px 0;
+  color: var(--cyan);
+  text-align: left;
 }
 .brief details {
   border-block: 1px dashed var(--rule);
-  padding: 13px 0;
+  padding: 9px 0;
 }
-.brief summary {
-  cursor: pointer;
+.brief aside {
+  border-left: 2px solid var(--rule);
+  background: var(--panel);
+  padding: 8px;
+  font-size: 0.91em;
+  margin-bottom: 10px;
 }
-.brief summary span {
-  color: inherit;
+.brief aside b,
+.brief aside button {
+  color: var(--cyan);
 }
 .brief details p,
 .feedback {
-  font: 14px/1.5 var(--mono);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   margin-top: 12px;
 }
 .feedback {
   padding: 10px;
-  margin-bottom: 12px;
-  background: var(--shade);
-  font-weight: bold;
+  margin-bottom: 10px;
+  color: var(--success);
+  background: var(--desktop);
+}
+.feedback[data-error='true'] {
+  color: var(--error);
+  border-left: 2px solid;
 }
 .reset {
-  padding: 11px;
-  border: 1px solid var(--print);
+  padding: 10px;
+  border: 1px solid var(--rule);
 }
-@media (max-height: 780px) {
-  .brief h1 {
-    margin: 10px 0;
-  }
-  .pay {
-    padding: 8px 0;
-    margin-bottom: 14px;
-  }
-  .link {
-    margin: 14px 0;
-  }
-  .task {
-    margin-top: 9px;
-    line-height: 1.4;
-  }
-  .brief details {
-    padding: 9px 0;
-  }
+.brief > div:last-child {
+  position: sticky;
+  bottom: -1.4vw;
+  padding: 10px 0;
+  background: var(--frame);
+  box-shadow: 0 9px 0 var(--frame);
 }

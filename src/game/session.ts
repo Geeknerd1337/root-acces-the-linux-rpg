@@ -1,5 +1,6 @@
 import { sourceIds, type SourceId } from '@/runtime/sources'
 import { sourceErrors, type Backup, type Backups, type Library } from './backups'
+import { advance, learn, type Lesson } from './orientation'
 import { grade } from './archivist'
 import { createStore } from 'zustand/vanilla'
 import { contracts } from '@/content/contracts'
@@ -12,7 +13,9 @@ interface Session {
   profile: Profile
   selected: ContractId
   phase: Phase
-  status: 'Booting' | 'Online' | 'Offline'
+  status: 'Off' | 'Booting' | 'Online' | 'Offline'
+  saving: boolean
+  events: string[]
   message: string
   warning: string
   backups: Backups
@@ -64,7 +67,9 @@ export function session(
     profile,
     selected: contracts[profile.done.length]?.id ?? contracts[contracts.length - 1].id,
     phase: profile.done.length === contracts.length ? 'completed' : 'offered',
-    status: 'Booting',
+    status: profile.stage === 'power' || profile.stage === 'intro' ? 'Off' : 'Booting',
+    saving: false,
+    events: [],
     warning,
     backups: library?.files ?? {},
     transferring: false,
@@ -73,17 +78,25 @@ export function session(
   }))
   const { setState: set, getState: get } = store
   let generation = 0
+  let saving = 0
+  const log = (line: string) => set({ events: [line, ...get().events].slice(0, 24) })
   function update(next: Profile) {
     if (next === get().profile) return
-    set({ profile: next })
-    void save(next).catch(() =>
-      set({ warning: 'Save unavailable. Changes are in memory only. Check browser storage.' }),
-    )
+    const revision = ++saving
+    set({ profile: next, saving: true })
+    void save(next)
+      .catch(() =>
+        set({ warning: 'Save unavailable. Changes are in memory only. Check browser storage.' }),
+      )
+      .finally(() => {
+        if (saving === revision) set({ saving: false })
+      })
   }
   async function reboot(full = false) {
     if (get().transferring) return
     const ticket = ++generation
     const previous = get().profile
+    set({ events: ['ATLAS power on'] })
     const interrupted = !full && previous.active !== null
     const p = full ? initial() : interrupted ? { ...previous, active: null } : previous
     if (!full) update(p)
@@ -130,6 +143,8 @@ export function session(
         : restored
           ? 'Restored ' + restored + (restored === 1 ? ' source file.' : ' source files.')
           : ''
+      log('Linux ready · ttyS1')
+      if (transferMessage) log(transferMessage)
       set({
         status: 'Online',
         transferMessage,
@@ -161,6 +176,7 @@ export function session(
       selected !== contracts[get().profile.done.length]?.id
     )
       return
+    if (get().profile.delivery !== 0) return
     const active = phase === 'active' || phase === 'needs work'
     if (!active && !(action === 'setup' && phase === 'offered')) return
     const ticket = generation
@@ -172,10 +188,14 @@ export function session(
         if (result !== 'ok') throw Error()
         update({ ...get().profile, active: selected })
         set({ phase: 'active' })
-      } else if (result !== 'ok') set({ phase: 'needs work', message: failure[result] })
-      else {
+        log(selected + (active ? ' reset' : ' accepted'))
+      } else if (result !== 'ok') {
+        set({ phase: 'needs work', message: failure[result] })
+        log(selected + ' · ' + result)
+      } else {
         update(pay(get().profile, selected))
         set({ phase: 'completed', message: 'Payment received' })
+        log(selected + ' settled · $' + get().profile.cash)
       }
     } catch {
       if (ticket === generation) {
@@ -238,6 +258,55 @@ export function session(
   return {
     store,
     canBackUp: !!library,
+    stop() {
+      generation++
+      guest.dispose()
+    },
+    lesson(event: Lesson) {
+      const before = get().profile
+      const next = learn(before, event)
+      if (before === next) return
+      update(next)
+      set({ message: '' })
+      if (event === 'switch') void reboot()
+    },
+    async verifyExercise() {
+      if (get().status !== 'Online' || get().profile.stage !== 'command') return
+      const ticket = generation
+      try {
+        const result = await guest.exercise()
+        if (ticket !== generation || get().profile.stage !== 'command') return
+        if (result === 'ok') {
+          update(learn(get().profile, 'verified'))
+          set({ message: '' })
+          log('Location verified')
+        } else
+          set({ message: 'Save /work in /work/location. Try cd /work and then the command above.' })
+      } catch {
+        if (ticket === generation)
+          set({ message: 'No reply from Linux. Reboot in Settings or skip.' })
+      }
+    },
+    tick(seconds = 1) {
+      if (get().status !== 'Online') return
+      const p = get().profile,
+        next = advance(p, seconds)
+      if (p !== next && next.delivery === -1) log('Incoming · ' + contracts[p.done.length].id)
+      update(next)
+    },
+    bookmark(id: string) {
+      const p = get().profile
+      update({
+        ...p,
+        bookmarks: p.bookmarks.includes(id)
+          ? p.bookmarks.filter((b) => b !== id)
+          : [...p.bookmarks, id],
+      })
+    },
+    dismiss(id: string) {
+      const p = get().profile
+      if (!p.dismissed.includes(id)) update({ ...p, dismissed: [...p.dismissed, id] })
+    },
     transfer,
     reboot,
     run,
@@ -250,14 +319,24 @@ export function session(
         (!p.done.includes(id) && contracts[p.done.length]?.id !== id)
       )
         return
+      if (!p.done.includes(id) && p.delivery !== 0) {
+        if (p.stage !== 'ready') return
+        update({ ...p, delivery: 0 })
+        log(id + ' opened')
+      }
       set({ selected: id, phase: p.done.includes(id) ? 'completed' : 'offered', message: '' })
     },
     hint() {
       const { profile: p, selected: id } = get()
       update({ ...p, hints: { ...p.hints, [id]: Math.min(4, p.hints[id] + 1) } })
     },
-    buy: () => update(buy(get().profile)),
-    patch: (preferences: Partial<Pick<Profile, 'font' | 'dusk' | 'notes'>>) =>
+    buy() {
+      const p = get().profile,
+        next = buy(p)
+      update(next)
+      if (next !== p) log('Harbor dusk installed · −$120')
+    },
+    patch: (preferences: Partial<Pick<Profile, 'font' | 'dusk' | 'notes' | 'sound'>>) =>
       update({ ...get().profile, ...preferences }),
     answerArchive(input: string) {
       const p = get().profile

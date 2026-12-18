@@ -1,8 +1,10 @@
+import { startShift } from './operator'
 import { test, expect } from '@playwright/test'
 import { writeArchive } from './archive-solutions'
 
 test('Linux offset lab, backup CLI and fresh inputs on repeated checks', async ({ page }) => {
   await page.goto('/')
+  await startShift(page)
   const screen = page.locator('.xterm-rows')
   await expect(page.getByText('Linux Online')).toBeVisible({ timeout: 40000 })
   await expect(screen).toContainText('root@atlas')

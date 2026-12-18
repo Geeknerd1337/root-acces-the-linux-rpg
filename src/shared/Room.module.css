@@ -1,0 +1,10 @@
+.room {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  background: #000;
+  --left: 13.7%;
+  --width: 53%;
+  --top: 16%;
+  --height: 64%;
+}

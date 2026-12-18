@@ -1,4 +1,4 @@
-# Seven playable contracts · 2026-12-17
+# Midnight Protocol · Seven playable contracts · 2026-12-18
 
 Local Windows build ready for playtesting. No deployment. For implementation notes see [PROGRESS](PROGRESS.md). The [asset record](guest-assets.md) lists the pinned URLs, licenses and boot protocol.
 
@@ -10,18 +10,28 @@ Windows PowerShell, Node 24.12.0, npm 11.6.2 and Google Chrome 159.0.8154.107. F
 | --- | --- |
 | `npm ci` and `npm run assets` in fresh setup directory | Passed at C04. C05 through C07 reuse the same pinned downloads and regenerate the overlay from repository files. ESLint 9 end-of-support warning. |
 | `npm run lint` and `npm run typecheck` | Passed |
-| `npm test` | 24 passed across 8 files |
-| `npm run build` | Passed. Vite externalizes v86’s Node-only crypto/fs imports and warns about a 1.10 MB JS bundle before compression. |
-| `$env:CHROME_CHANNEL='chrome'; npm run test:e2e` | 8 passed in 2.0 minutes including setup |
-| `$env:PREVIEW='1'; npm run test:e2e` in same shell after build | 8 passed in 1.8 minutes including setup |
+| `npm test` | 29 passed across 10 files |
+| `npm run build` | Passed. Vite externalizes v86’s Node-only crypto/fs imports and warns about a 1.15 MB JS bundle before compression. |
+| `$env:CHROME_CHANNEL='chrome'; npm run test:e2e` | 10 passed in 2.2 minutes including setup |
+| `$env:PREVIEW='1'; npm run test:e2e` in same shell after build | 10 passed in 2.2 minutes including setup |
 
-The Windows CI workflow has not run remotely. Browser tests used real headless Chrome, reduced motion and a separate Linux boot per page. No mocked acceptance results. From navigation to Linux Online, the three-worker runs took 6.00 s in the final preview run and 8.22 s in dev. The production compiler probe took 2.97 s including automated typing, compilation, execution and polling. These include local asset loading, excluding initial installation. The isolated overlay spike reached prompt in 3.38 s. One short automated write/readback probe took 85 ms including Playwright typing and polling. This is a spot measurement, not a per-key latency guarantee.
+Windows CI has not run remotely. Playwright uses real headless Chrome with three workers. The new first-shift scenario enables motion. Other scenarios use reduced motion. The migration test exercises mute, and mixer levels need a listening pass on player hardware.
+
+The Power on to Linux Online interval measured 6.67 seconds in development and 7.06 seconds on production preview. The preview compiler probe took 2.73 seconds including typing, compilation, execution and polling. Browser tests ran concurrently with up to three guests. These are single local measurements after asset installation. The 1,706,100-byte guest overlay had the same SHA-256 in public and dist.
+
+## Milestone 02 coverage
+
+- [Title](screenshots/title.png), [slots](screenshots/slots.png), [intro](screenshots/intro.png), [power](screenshots/power.png) and [welcome](screenshots/welcome.png) were inspected in Chrome. The first-shift test counts requests for the guest overlay and checks that no boot happens before Power on. The [desktop](screenshots/desk-1440.png) uses a pure black backdrop per the latest request.
+- [Manual](screenshots/manual.png), [dragged manual](screenshots/moved.png) and [cover](screenshots/cover.png) demonstrate the bound paperback. Tests cover a failed and successful location check, pointer movement, a drag on the page number, previous and next buttons, Page Up, Home, bookmarking, search and notebook persistence. Terminal input including Ctrl+C continues while reading.
+- [Mail](screenshots/incoming.png) arrives without moving focus away from partially typed input. The first invoice is extracted by awk. After [payment](screenshots/settled.png), the receipt, [career map](screenshots/career.png) and [upgrade](screenshots/upgraded.png) are exercised. The $20 balance and one unread C02 persist on reload. The full shift independently checks all seven jobs and restores $880 after the cosmetic purchase.
+- The migration test seeds the old operator and a hashed source. It checks rename and cancelled deletion and replacement, starts a second operator with empty backups, deletes the second slot and reloads the first to read the legacy source in Linux. Valid progress and the notebook survive. Damaged profiles are preserved and blocked from activation.
+- QA included 1440×900 and 1920×1080, with contract layout checks at 1280×720 and 1024×768. Desktop is the supported target.
 
 ## Observed guest
 
 - Linux 6.8.12 i686, BusyBox 1.36.1 ash and vi, uid 0. Native writable rootfs on /, with /work on that filesystem. procfs, sysfs and devtmpfs mounted. No 9p. stty rows/cols and stty size worked.
 - Inventory from busybox --list, which, ls and real exercises includes ls, cat, grep, find, awk, sed, cut, cmp, chmod, chown, chgrp, id, adduser, addgroup, su, stty, ps, top, lsof, dmesg, hexdump and sha256sum. Verified distinct non-root identities, real reads and denials. /lib/libc.so.0 and .1 present. The overlay adds /usr/include, cc (TinyCC 0.9.28rc), musl 1.2.5, libtcc1 and the musl dynamic loader. No gcc, Vim, Nano or man found.
-- xterm.js handles terminal input, Ctrl+C, file creation and vi save/exit. A validation during vi left the editor intact. Adjust font under the terminal or collapse Inbox for more columns.
+- xterm.js handles terminal input, Ctrl+C, file creation and vi save/exit. A validation during vi left the editor intact. Adjust font under the terminal or maximize the terminal for more columns.
 
 ## Acceptance coverage
 
@@ -89,4 +99,4 @@ Negative cases cover missing files, oversized input, binary data, hard links, sy
 
 ## Next
 
-Playtest recovery with new learners. Evaluate portable source export and import for moving between browser profiles. No VM snapshots, multi-tab synchronization or distribution clearance.
+Playtest the first shift and the manual with new learners. Room art and portable source export/import are deferred. No VM snapshots, multi-tab synchronization or distribution clearance.

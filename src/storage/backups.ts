@@ -2,7 +2,7 @@ import type { IDBPDatabase } from 'idb'
 import { sourceIds, verifySource, type SourceId } from '@/runtime/sources'
 import type { Backup, Backups, Library } from '@/game/backups'
 
-export const sourceKey = (id: SourceId) => 'source:' + id
+export const sourceKey = (owner: string, id: SourceId) => owner + ':source:' + id
 
 export async function decodeBackup(id: SourceId, data: unknown): Promise<Backup | 'damaged'> {
   const record = data as Backup
@@ -20,19 +20,19 @@ export async function decodeBackup(id: SourceId, data: unknown): Promise<Backup 
 }
 
 // Separate keys keep profile writes independent of source size and corruption.
-export async function openLibrary(db: IDBPDatabase): Promise<Library> {
+export async function openLibrary(db: IDBPDatabase, owner: string): Promise<Library> {
   const files: Backups = {}
   for (const id of sourceIds) {
-    const data = await db.get('profiles', sourceKey(id))
+    const data = await db.get('profiles', sourceKey(owner, id))
     if (data !== undefined) files[id] = await decodeBackup(id, data)
   }
   return {
     files,
     async write(record) {
-      await db.put('profiles', record, sourceKey(record.id))
+      await db.put('profiles', record, sourceKey(owner, record.id))
     },
     async remove(id) {
-      await db.delete('profiles', sourceKey(id))
+      await db.delete('profiles', sourceKey(owner, id))
     },
   }
 }

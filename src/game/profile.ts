@@ -1,8 +1,20 @@
+import { delays, type Stage } from './orientation'
 import type { Exam } from './archivist'
 import { topics } from '@/content/archivist'
 import { contracts } from '@/content/contracts'
 import type { ContractId } from '@/runtime/GuestRuntime'
+export interface Sound {
+  muted: boolean
+  music: number
+  ambience: number
+  effects: number
+}
 export interface Profile {
+  stage: Stage
+  delivery: number
+  bookmarks: string[]
+  dismissed: string[]
+  sound: Sound
   version: 1
   cash: number
   reputation: number
@@ -20,6 +32,11 @@ export interface Profile {
 export function initial(): Profile {
   return {
     version: 1,
+    stage: 'ready',
+    delivery: 0,
+    bookmarks: [],
+    dismissed: [],
+    sound: { muted: false, music: 8, ambience: 15, effects: 40 },
     cash: 100,
     reputation: 0,
     done: [],
@@ -40,6 +57,7 @@ export function pay(p: Profile, id: ContractId) {
   return {
     ...p,
     active: null,
+    delivery: delays[p.done.length + 1] ?? 0,
     done: [...p.done, id],
     cash: p.cash + job.reward,
     reputation: p.reputation + job.reputation,

@@ -1,0 +1,25 @@
+.guide {
+  padding: 1vw 0.6vw;
+}
+.guide b {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.guide h1 {
+  color: var(--accent);
+  font-size: 1.55em;
+  margin-top: 16px;
+}
+.guide p {
+  margin: 16px 0;
+  line-height: 1.6;
+}
+.guide code {
+  display: block;
+  overflow-wrap: anywhere;
+  padding: 12px;
+  color: var(--success);
+  background: var(--desktop);
+  border-left: 2px solid var(--success);
+}

@@ -1,10 +1,13 @@
 .tools {
-  background: var(--frame);
+  background: var(--grid), var(--frame);
   color: var(--ink);
   border: 1px solid var(--rule);
   box-shadow: var(--shadow);
   margin: auto;
-  width: min(440px, 95vw);
+  width: min(486px, 95vw);
+  max-height: 94dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
 }
 .tools::backdrop {
   background: #10120f99;
@@ -24,7 +27,8 @@
   line-height: 1.5;
 }
 .swatch {
-  background: var(--panel);
+  background: var(--grid), linear-gradient(90deg, #050516, #292949);
+  min-height: 130px;
   color: var(--accent);
   padding: 18px;
   font: bold 18px var(--mono);
