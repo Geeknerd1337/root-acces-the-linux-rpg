@@ -205,67 +205,72 @@ export function Desktop({
                 )}
               </button>
             )}
-            <motion.section
+            <section
               id="dispatch-pane"
               aria-label="Dispatch"
+              aria-hidden={closed}
               inert={closed}
-              initial={false}
-              variants={drawerSlide}
-              animate={closed ? 'closed' : 'open'}
-              transition={drawerTiming}
-              className={s.side}
-              data-amber={current === 'Contract' || (unread && current === 'Inbox')}
+              className="h-full"
             >
-              <div className={s.tabs} data-guiding={guiding}>
-                {guiding ? (
-                  <button
-                    aria-pressed={!reading && current === 'Guide'}
-                    onClick={() => {
-                      putAway()
-                      panel('Inbox')
-                    }}
-                  >
-                    Orientation
-                  </button>
-                ) : (
-                  <>
-                    <button aria-pressed={!reading && current === 'Inbox'} onClick={inbox}>
-                      Mail {unread ? '[1]' : ''}
-                    </button>
-                    <button
-                      aria-pressed={!reading && current === 'Contract'}
-                      disabled={hiddenJob && !unread}
-                      onClick={openJob}
-                    >
-                      Contract
-                    </button>
-                  </>
-                )}
-                {guiding && (
-                  <button aria-pressed={reading} onClick={() => (reading ? putAway() : manual())}>
-                    Handbook
-                  </button>
-                )}
-              </div>
               <motion.div
-                className={s.paper}
-                key={selected + current + (current === 'Guide' ? p.stage : '')}
-                {...transmission}
+                initial={false}
+                variants={drawerSlide}
+                animate={closed ? 'closed' : 'open'}
+                transition={drawerTiming}
+                className={s.side}
+                data-amber={current === 'Contract' || (unread && current === 'Inbox')}
               >
-                {current === 'Guide' ? (
-                  <Guide game={game} name={name} terminal={focus} manual={() => manual()} />
-                ) : current === 'Inbox' ? (
-                  <Inbox game={game} receipt={receipt} open={openJob} />
-                ) : (
-                  <Brief
-                    game={game}
-                    read={manual}
-                    receipt={() => receipt(contracts.findIndex((c) => c.id === selected))}
-                    assess={() => setTool('Archivist assessment')}
-                  />
-                )}
+                <div className={s.tabs} data-guiding={guiding}>
+                  {guiding ? (
+                    <button
+                      aria-pressed={!reading && current === 'Guide'}
+                      onClick={() => {
+                        putAway()
+                        panel('Inbox')
+                      }}
+                    >
+                      Orientation
+                    </button>
+                  ) : (
+                    <>
+                      <button aria-pressed={!reading && current === 'Inbox'} onClick={inbox}>
+                        Mail {unread ? '[1]' : ''}
+                      </button>
+                      <button
+                        aria-pressed={!reading && current === 'Contract'}
+                        disabled={hiddenJob && !unread}
+                        onClick={openJob}
+                      >
+                        Contract
+                      </button>
+                    </>
+                  )}
+                  {guiding && (
+                    <button aria-pressed={reading} onClick={() => (reading ? putAway() : manual())}>
+                      Handbook
+                    </button>
+                  )}
+                </div>
+                <motion.div
+                  className={s.paper}
+                  key={selected + current + (current === 'Guide' ? p.stage : '')}
+                  {...transmission}
+                >
+                  {current === 'Guide' ? (
+                    <Guide game={game} name={name} terminal={focus} manual={() => manual()} />
+                  ) : current === 'Inbox' ? (
+                    <Inbox game={game} receipt={receipt} open={openJob} />
+                  ) : (
+                    <Brief
+                      game={game}
+                      read={manual}
+                      receipt={() => receipt(contracts.findIndex((c) => c.id === selected))}
+                      assess={() => setTool('Archivist assessment')}
+                    />
+                  )}
+                </motion.div>
               </motion.div>
-            </motion.section>
+            </section>
           </div>
         </main>
         {reading && (

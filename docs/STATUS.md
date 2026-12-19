@@ -12,12 +12,18 @@ Windows PowerShell, Node 24.12.0, npm 11.6.2 and Google Chrome 159.0.8154.107. F
 | `npm run lint` and `npm run typecheck` | Passed |
 | `npm test` | 29 passed across 10 files |
 | `npm run build` | Passed. Vite externalizes v86’s Node-only crypto/fs imports and warns about a 1.15 MB JS bundle before compression. |
-| `$env:CHROME_CHANNEL='chrome'; npm run test:e2e` | 10 passed in 2.2 minutes including setup |
-| `$env:PREVIEW='1'; npm run test:e2e` in same shell after build | 10 passed in 2.2 minutes including setup |
+| `$env:CHROME_CHANNEL='chrome'; npm run test:e2e` | 11 passed in 2.3 minutes including setup |
+| `$env:PREVIEW='1'; npm run test:e2e` in same shell after build | 11 passed in 2.2 minutes including setup |
 
-Windows CI has not run remotely. Playwright uses real headless Chrome with three workers. The new first-shift scenario enables motion. Other scenarios use reduced motion. The migration test exercises mute, and mixer levels need a listening pass on player hardware.
+Windows CI has not run remotely. Playwright uses real headless Chrome with three workers. The first-shift and handbook overflow scenarios enable motion. Other scenarios use reduced motion. The migration test exercises mute, and mixer levels need a listening pass on player hardware.
 
-The Power on to Linux Online interval measured 6.67 seconds in development and 7.06 seconds on production preview. The preview compiler probe took 2.73 seconds including typing, compilation, execution and polling. Browser tests ran concurrently with up to three guests. These are single local measurements after asset installation. The 1,706,100-byte guest overlay had the same SHA-256 in public and dist.
+The Power on to Linux Online interval measured 7.21 seconds in development and 7.17 seconds on production preview. The preview compiler probe took 1.82 seconds including typing, compilation, execution and polling. Browser tests ran concurrently with up to three guests. These are single local measurements after asset installation. The 1,706,100-byte guest overlay had the same SHA-256 in public and dist.
+
+## Local hosting and drawer checks
+
+A fresh Windows build using the Vercel commands downloaded the pinned guest files and built the complete static site. The six files under dist/vm matched the regular build. Local production preview returned HTTP 200 for the kernel and overlay, and application/wasm for both WASM modules. No hosted Vercel build, custom domain or hosted response headers were tested.
+
+The new page-turn test samples document dimensions at three resolutions, including 1920×1080. No transient scrollbar appeared. The first-shift test also checks the orientation-only Handbook tab, [drawer collapse](screenshots/pane-hidden.png), focus exclusion, an actual shell command while expanded and retained terminal output when the contract reopens.
 
 ## Milestone 02 coverage
 

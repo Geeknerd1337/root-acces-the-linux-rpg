@@ -23,6 +23,8 @@ Open the printed local URL, normally http://localhost:5173. The initial install 
 
 ## Playing a shift
 
+After orientation, use the upper-right button on Mail or Contract to [slide the pane away](docs/screenshots/pane-hidden.png) and widen the terminal. The edge button restores the selected view. Choosing Mail in the dock or opening a transmission also brings the pane back. The extra Handbook tab is only present during orientation. The dock and contract references remain available.
+
 **Continue** resumes the last valid operator. **Load Game** shows three browser-local slots and controls for renaming and deleting. The former single save and its backed-up sources migrate together to the first slot. Confirming a slot replacement, deletion or reset clears that operator’s backups. Only explicit source backups return inside Linux. Reaccept interrupted jobs after reboot.
 
 **Handbook** opens a bound field manual. Open the cover or use **Index**, **Bookmarks** and **Notebook**. Drag the spine or top label to move it. With the label focused, use arrows to reposition, Shift for larger steps, and Home to reset. Drag the page number horizontally, click Prev or Next, or use Page Up and Page Down in the manual. Escape puts it away. Terminal keystrokes stay in xterm. **Replay terminal tutorial** is at the end of the index once Linux is online.
@@ -116,6 +118,14 @@ Each path has one free slot for 1 byte to 16 KiB of UTF-8 source without NULs. U
 
 If boot fails, rerun `npm run assets` and reboot. Restart Vite after editing guest scripts.
 
+## Vercel build
+
+The repository root contains [vercel.json](vercel.json). It selects Vite, installs the locked dependencies with `npm ci --include=dev`, runs `npm run build` on Node 24.x and serves `dist` as static files. The production prebuild automatically runs `npm run assets`. Keep npm lifecycle scripts enabled. No environment variables or server functions are needed. See [Vercel project configuration](https://vercel.com/docs/project-configuration/vercel-json) and [Node version selection](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions).
+
+Build workers need access to the four download hosts listed above. The asset step checks the pinned downloads and creates the guest archive. A missing or changed download fails the build. Never bypass a digest mismatch. Keep `public/vm`, `dist` and `.vercel` out of Git. The deployed output must contain both WASM files, both firmware files, the kernel and the guest archive under `/vm/`. The unversioned guest files revalidate on request. Keep these paths free of HTML fallback rewrites.
+
+For a hosted smoke test, check that `/vm/v86.wasm` returns `application/wasm`, power on, wait for **Linux Online** and run `uname -m` and `cc -v`. Choose one canonical production origin for unixrpg.com. Saves on localhost, preview URLs and other hostnames remain separate. Review the [guest redistribution checklist](docs/guest-assets.md#license-inventory-for-development) before publishing.
+
 ## Verify
 
 ```powershell
@@ -132,6 +142,6 @@ Remove-Item Env:PREVIEW
 
 With no installed Chrome, leave CHROME_CHANNEL unset and run `npx playwright install chromium` first. Tests start their own server on localhost port 5190 and write screenshots under test-results. The preview run uses the last build. Never distribute dist without reviewing the guest licenses.
 
-On native Windows with Chrome 159, the suite runs 29 unit/component tests and ten browser scenarios. See the status report for measured boot times. The guest runs Linux 6.8.12 i686 with BusyBox ash, vi, grep, awk, sed, chmod and su. TinyCC and musl headers support dynamically linked i386 programs. [See the repaired dispatch spool](docs/screenshots/reclaimed.png).
+On native Windows with Chrome, the suite runs 29 unit/component tests and eleven browser scenarios. See the status report for measured boot times. The guest runs Linux 6.8.12 i686 with BusyBox ash, vi, grep, awk, sed, chmod and su. TinyCC and musl headers support dynamically linked i386 programs. [See the repaired dispatch spool](docs/screenshots/reclaimed.png).
 
 See [current status and test coverage](docs/STATUS.md), [milestones and open issues](docs/PROGRESS.md) and [asset URLs, SHA-256 pins and licensing](docs/guest-assets.md).
