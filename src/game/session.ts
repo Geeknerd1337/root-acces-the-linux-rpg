@@ -336,7 +336,7 @@ export function session(
       update(next)
       if (next !== p) log('Harbor dusk installed · −$120')
     },
-    patch: (preferences: Partial<Pick<Profile, 'font' | 'dusk' | 'notes' | 'sound'>>) =>
+    patch: (preferences: Partial<Pick<Profile, 'font' | 'dusk' | 'notes' | 'sound' | 'room'>>) =>
       update({ ...get().profile, ...preferences }),
     answerArchive(input: string) {
       const p = get().profile

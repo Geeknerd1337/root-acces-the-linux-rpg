@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Bookmark, Move, X, ChevronLeft, ChevronRight, CornerDownLeft, Search } from 'lucide-react'
 import { motion, AnimatePresence } from 'motion/react'
 import { pageTurn, placeBook } from '@/shared/motion'
@@ -10,6 +10,8 @@ import { useBookPosition } from './useBookPosition'
 import s from './Handbook.module.css'
 
 interface Props {
+  physical?: boolean
+  remember?: (id: string) => void
   entry: string
   notes: string
   save: (text: string) => void
@@ -24,8 +26,22 @@ const sections = ['Shell operations', 'Files & access', 'C programming', 'System
 function chapter(i: number) {
   return i < 4 ? 0 : i < 6 ? 1 : i < 13 ? 2 : 3
 }
-export function Handbook({ entry, notes, save, bookmarks, mark, visit, replay, close }: Props) {
+export function Handbook({
+  entry,
+  physical,
+  remember,
+  notes,
+  save,
+  bookmarks,
+  mark,
+  visit,
+  replay,
+  close,
+}: Props) {
   const { book, x, y, drag, nudge, reset } = useBookPosition()
+  useEffect(() => {
+    if (physical) book.current?.focus({ preventScroll: true })
+  }, [physical, book])
   const [query, setQuery] = useState('')
   const [current, setCurrent] = useState(entry || 'cover')
   const [direction, turn] = useState(1)
@@ -43,6 +59,7 @@ export function Handbook({ entry, notes, save, bookmarks, mark, visit, replay, c
         book.current?.focus({ preventScroll: true })
     }
     turn(id === 'cover' || (!cover && next < index) ? -1 : 1)
+    remember?.(id)
     setCurrent(id)
     if (next >= 0) visit()
     else setQuery('')

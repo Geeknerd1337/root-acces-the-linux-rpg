@@ -1,4 +1,4 @@
-import { startShift, press, firstMail } from './operator'
+import { register, startShift, press, firstMail } from './operator'
 import { writeArchive } from './archive-solutions'
 import { test, expect } from '@playwright/test'
 
@@ -10,7 +10,15 @@ test('real Linux shift', async ({ page, browser }) => {
   })
   const start = Date.now()
   await page.goto('/')
-  await startShift(page)
+  const physical = test.info().project.name === 'room'
+  const output = physical ? 'test-results/physical-' : 'test-results/'
+  if (physical) {
+    await register(page)
+    await press(page, 'Skip intro')
+    await press(page, 'Use computer')
+    await press(page, 'Power on')
+    await press(page, 'Skip tutorial')
+  } else await startShift(page)
   const button = (name: string) => page.getByRole('button', { name, exact: true }).first()
   const click = (name: string) => button(name).click()
   const online = () => expect(page.getByText('Linux Online')).toBeVisible({ timeout: 40000 })
@@ -45,7 +53,9 @@ test('real Linux shift', async ({ page, browser }) => {
   ]) {
     await page.setViewportSize({ width, height })
     await page.waitForTimeout(400)
-    await page.screenshot({ path: 'test-results/desk-' + width + '.png' })
+    await page.screenshot({
+      path: output + 'desk-' + width + '.png',
+    })
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
     const mail = page.getByRole('article').filter({ hasText: 'Northstar Logistics' })
     await expect(mail).toBeVisible()
@@ -80,7 +90,7 @@ test('real Linux shift', async ({ page, browser }) => {
   await expect(page.getByRole('status')).toContainText('exact contents')
   await command("grep -r 'Route 42' records; cat records/dispatch/west/run-42")
   await expect(shell).toContainText('Invoice: NS-')
-  await page.screenshot({ path: 'test-results/invoice.png' })
+  await page.screenshot({ path: output + 'invoice.png' })
   await command("grep Invoice records/dispatch/west/run-42 | cut -d' ' -f2 > out/invoice.txt")
   await submit()
   await cash(140)
@@ -176,7 +186,7 @@ test('real Linux shift', async ({ page, browser }) => {
   await expect(button('Submit work')).toHaveCount(0)
   await expect(page.getByText('5 REP')).toBeVisible()
   await expect(feedback).toHaveCSS('opacity', '1')
-  await page.screenshot({ path: 'test-results/copy.png' })
+  await page.screenshot({ path: output + 'copy.png' })
   await click('Next contract')
   await accept()
   await submit()
@@ -186,7 +196,7 @@ test('real Linux shift', async ({ page, browser }) => {
   await expect(shell).toContainText('routes.log (deleted)')
   await command('du -k /work/spool; df -k /work/spool')
   await expect(shell).toContainText(/4096\s+3072\s+1024/)
-  await page.screenshot({ path: 'test-results/ghost.png' })
+  await page.screenshot({ path: output + 'ghost.png' })
   await command('for f in /proc/$p/fd/*; do [ -f "$f" ] && exec 8<"$f"; done')
   await command('kill -HUP "$p"')
   await command('readlink /proc/$$/fd/8')
@@ -203,7 +213,7 @@ test('real Linux shift', async ({ page, browser }) => {
   await command('cat /work/spool/routes.log; df -k /work/spool')
   await expect(shell).toContainText(/4096\s+4\s+4092/)
   await expect(feedback).toHaveCSS('opacity', '1')
-  await page.screenshot({ path: 'test-results/reclaimed.png' })
+  await page.screenshot({ path: output + 'reclaimed.png' })
   await click('Next contract')
   await accept()
   await click('Buffered transactions')
@@ -236,7 +246,7 @@ test('real Linux shift', async ({ page, browser }) => {
   await expect(page.getByText('9 REP')).toBeVisible()
   await expect(button('Submit work')).toHaveCount(0)
   await expect(feedback).toHaveCSS('opacity', '1')
-  await page.screenshot({ path: 'test-results/ledger.png' })
+  await page.screenshot({ path: output + 'ledger.png' })
   await click('Next contract')
   await accept()
   const archiveFailure = async (reason: string) => {
@@ -247,7 +257,7 @@ test('real Linux shift', async ({ page, browser }) => {
   await archiveFailure('Backup failed')
   await command('cd /work/archive; clear; cat SPEC; ./offsets')
   await expect(shell).toContainText('Offsets: a=3 dup=3 separate=1')
-  await page.screenshot({ path: 'test-results/archive.png' })
+  await page.screenshot({ path: output + 'archive.png' })
   await writeArchive(command)
   await command("cp archive.c good; sed -i 's/0600/0644/' archive.c")
   await archiveFailure('mode 0600')
@@ -268,6 +278,7 @@ test('real Linux shift', async ({ page, browser }) => {
   await saveSource('C07', 'archive.c')
   await page.reload()
   await press(page, 'Continue')
+  if (physical) await press(page, 'Use computer')
   await online()
   await expect(feedback).toContainText('Restored 3 source files.')
   await cash(730)
@@ -287,7 +298,7 @@ test('real Linux shift', async ({ page, browser }) => {
     await click('Check answer')
   }
   await expect(dialog).toContainText('PLANET')
-  await page.screenshot({ path: 'test-results/prediction.png' })
+  await page.screenshot({ path: output + 'prediction.png' })
   await answer('P')
   await expect(dialog).toContainText('share one open file description')
   await click('Next scenario')
@@ -299,7 +310,7 @@ test('real Linux shift', async ({ page, browser }) => {
   await answer('17')
   await expect(dialog).toContainText('Archivist certified')
   await expect(dialog).toContainText('2 tries')
-  await page.screenshot({ path: 'test-results/certified.png' })
+  await page.screenshot({ path: output + 'certified.png' })
   await click('Close')
   await cash(1000)
   await click('Market')
@@ -316,6 +327,7 @@ test('real Linux shift', async ({ page, browser }) => {
   await page.getByRole('textbox', { name: 'Notebook' }).fill('paid')
   await page.reload()
   await press(page, 'Continue')
+  if (physical) await press(page, 'Use computer')
   await online()
   await cash(880)
   await expect(page.getByText('All 7 contracts paid.')).toBeVisible()

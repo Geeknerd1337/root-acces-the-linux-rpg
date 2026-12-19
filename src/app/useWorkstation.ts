@@ -33,6 +33,7 @@ export function useWorkstation(game: Game, paused: boolean) {
   useEffect(() => {
     let chime: ReturnType<typeof setTimeout>, rank: ReturnType<typeof setTimeout>
     const off = game.store.subscribe(({ profile: p, status }, { profile: before, status: was }) => {
+      if (p.dusk !== before.dusk) audio.play('install')
       if (was !== 'Online' && status === 'Online') audio.play('boot')
       if (p.delivery === -1 && before.delivery !== -1) {
         audio.play('mail')

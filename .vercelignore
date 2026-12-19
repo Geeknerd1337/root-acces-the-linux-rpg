@@ -4,4 +4,5 @@ public/vm/
 test-results/
 playwright-report/
 docs/screenshots/
+assets/source/
 *.log

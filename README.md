@@ -2,7 +2,7 @@
 
 A single-player systems RPG for desktop browsers. Take seven dispatch jobs, work at a genuine Linux prompt and submit the resulting guest state for inspection. All money is fictional. Local prototype only.
 
-![The first shift on the Atlas workstation](docs/screenshots/desk-1440.png)
+![Seated at the ATLAS workstation](docs/screenshots/room-seated.png)
 
 ## Start on Windows
 
@@ -16,10 +16,18 @@ npm run dev
 
 Open the printed local URL, normally http://localhost:5173. The initial install needs npm, raw.githubusercontent.com, dl-cdn.alpinelinux.org and i.copy.sh. No WSL, Docker, backend, guest network relay or API credentials. Keep one tab per profile and use the same origin between sessions.
 
-1. Choose **New Game**, an empty slot, and an operator name. Start the shift, advance or skip the introduction, and choose **Power on**. Wait for **Linux Online**. Follow the welcome packet or skip orientation. Open **Mail** and accept **Lost paperwork**.
+1. Choose **New Game**, an empty slot, and an operator name. Start the shift, advance or skip the introduction, click the physical monitor or **Use computer**, then choose **Power on**. Wait for **Linux Online**. Follow the welcome packet or skip orientation. Open **Mail** and accept **Lost paperwork**.
 2. Click the terminal. Try `pwd`, `ls` and `grep -r "Route 42" /work/records` inside Linux. Check the entire matching record.
 3. Use the handbook alongside the shell. Free hints include a full walkthrough. **Submit work** checks the actual guest state. Missing or incorrect files cost nothing.
 4. Earn $40, $60, $80, $120, $150, $180 and $270 once each. Try the independent assessment and buy Harbor dusk for $120 in the market.
+
+## At the desk
+
+Move the pointer to an edge or use the arrow keys while the room has focus. The arrow buttons turn in steps. Home or the crosshair recenters the chair. Click an object or Tab to its control. The lamp switches on and off, the manual shares the desktop reader, and the tower shows the guest configuration. Turn right to unpack the service kit. The kit and Harbor dusk case are decorative.
+
+Choose **Return to room** below the terminal or press **Alt + Shift + R**. Linux keeps running. Escape stays available inside vi. Settings includes a choice of shortcut, pan speed, Standard, Low and 2D only. Reduced motion disables edge panning and skips camera travel. If WebGL 2 or the room asset fails, the complete computer opens directly.
+
+The [editable Blender source and export instructions](docs/MODELS.md) are optional for development. The runtime GLB ships with the project.
 
 ## Playing a shift
 
@@ -122,7 +130,7 @@ If boot fails, rerun `npm run assets` and reboot. Restart Vite after editing gue
 
 The repository root contains [vercel.json](vercel.json). It selects Vite, installs the locked dependencies with `npm ci --include=dev`, runs `npm run build` on Node 24.x and serves `dist` as static files. The production prebuild automatically runs `npm run assets`. Keep npm lifecycle scripts enabled. No environment variables or server functions are needed. See [Vercel project configuration](https://vercel.com/docs/project-configuration/vercel-json) and [Node version selection](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions).
 
-Build workers need access to the four download hosts listed above. The asset step checks the pinned downloads and creates the guest archive. A missing or changed download fails the build. Never bypass a digest mismatch. Keep `public/vm`, `dist` and `.vercel` out of Git. The deployed output must contain both WASM files, both firmware files, the kernel and the guest archive under `/vm/`. The unversioned guest files revalidate on request. Keep these paths free of HTML fallback rewrites.
+Build workers need access to the four download hosts listed above. The asset step checks the pinned downloads and creates the guest archive. A missing or changed download fails the build. Never bypass a digest mismatch. Keep `public/vm`, `dist` and `.vercel` out of Git. The deployed output must include `/models/workstation.glb` and both WASM files, both firmware files, the kernel and the guest archive under `/vm/`. The unversioned guest files revalidate on request. Keep these paths free of HTML fallback rewrites.
 
 For a hosted smoke test, check that `/vm/v86.wasm` returns `application/wasm`, power on, wait for **Linux Online** and run `uname -m` and `cc -v`. Choose one canonical production origin for unixrpg.com. Saves on localhost, preview URLs and other hostnames remain separate. Review the [guest redistribution checklist](docs/guest-assets.md#license-inventory-for-development) before publishing.
 
@@ -142,6 +150,6 @@ Remove-Item Env:PREVIEW
 
 With no installed Chrome, leave CHROME_CHANNEL unset and run `npx playwright install chromium` first. Tests start their own server on localhost port 5190 and write screenshots under test-results. The preview run uses the last build. Never distribute dist without reviewing the guest licenses.
 
-On native Windows with Chrome, the suite runs 29 unit/component tests and eleven browser scenarios. See the status report for measured boot times. The guest runs Linux 6.8.12 i686 with BusyBox ash, vi, grep, awk, sed, chmod and su. TinyCC and musl headers support dynamically linked i386 programs. [See the repaired dispatch spool](docs/screenshots/reclaimed.png).
+On native Windows with Chrome, the suite runs 31 unit/component tests and 15 browser scenarios, including a full shift with WebGL disabled and another through the physical workstation. See the status report for measured boot times. The guest runs Linux 6.8.12 i686 with BusyBox ash, vi, grep, awk, sed, chmod and su. TinyCC and musl headers support dynamically linked i386 programs. [See the repaired dispatch spool](docs/screenshots/reclaimed.png).
 
 See [current status and test coverage](docs/STATUS.md), [milestones and open issues](docs/PROGRESS.md) and [asset URLs, SHA-256 pins and licensing](docs/guest-assets.md).

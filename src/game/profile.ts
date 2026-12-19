@@ -9,7 +9,15 @@ export interface Sound {
   ambience: number
   effects: number
 }
+export interface RoomSettings {
+  graphics: 'standard' | 'low' | 'off'
+  sensitivity: number
+  shortcut: 'R' | 'X' | 'none'
+  lamp: boolean
+  opened: boolean
+}
 export interface Profile {
+  room: RoomSettings
   stage: Stage
   delivery: number
   bookmarks: string[]
@@ -32,6 +40,7 @@ export interface Profile {
 export function initial(): Profile {
   return {
     version: 1,
+    room: { graphics: 'standard', sensitivity: 100, shortcut: 'R', lamp: true, opened: false },
     stage: 'ready',
     delivery: 0,
     bookmarks: [],

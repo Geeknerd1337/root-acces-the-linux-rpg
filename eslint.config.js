@@ -14,6 +14,9 @@ export default ts.config(
     files: ['scripts/*.mjs'],
     languageOptions: {
       globals: {
+        process: 'readonly',
+        performance: 'readonly',
+        requestAnimationFrame: 'readonly',
         console: 'readonly',
         Buffer: 'readonly',
         fetch: 'readonly',

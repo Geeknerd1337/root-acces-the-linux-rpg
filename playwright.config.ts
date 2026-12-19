@@ -4,6 +4,14 @@ export default defineConfig({
   testDir: 'tests/e2e',
   // Each browser page boots a 128 MiB guest and competes for JIT time.
   workers: 3,
+  projects: [
+    {
+      name: 'classic',
+      testIgnore: /environment\.spec\.ts/,
+      use: { launchOptions: { args: ['--disable-webgl'] } },
+    },
+    { name: 'room', testMatch: /(?:environment|workstation)\.spec\.ts/ },
+  ],
   timeout: 150000,
   expect: { timeout: 12000 },
   use: {

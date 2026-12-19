@@ -14,12 +14,14 @@ export function Tools({
   close,
   children,
   leave,
+  preferences,
 }: {
   game: Game
   view: string
   close: () => void
   children: React.ReactNode
   leave: () => void
+  preferences: React.ReactNode
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const { profile: p, warning, transferring, status } = useStore(game.store)
@@ -54,7 +56,10 @@ export function Tools({
             <h2>
               <Palette /> Harbor dusk
             </h2>
-            <p>Violet window frames, copper controls and a new phosphor palette. Cosmetic only.</p>
+            <p>
+              Violet window frames, copper controls a new phosphor palette and a violet ATLAS case
+              finish. Cosmetic only.
+            </p>
             <motion.div key={String(p.dusk)} {...equipment} className={s.swatch} data-theme="dusk">
               ROOT ACCESS_ {p.dusk ? '· Installed' : ''}
             </motion.div>
@@ -74,6 +79,7 @@ export function Tools({
         ) : view === 'Settings' ? (
           <>
             <h2>Workstation settings</h2>
+            {preferences}
             <Mixer sound={p.sound} change={(sound) => game.patch({ sound })} />
             <p>
               {warning ||

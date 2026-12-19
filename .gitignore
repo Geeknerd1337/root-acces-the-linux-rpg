@@ -4,4 +4,6 @@ public/vm/
 test-results/
 playwright-report/
 .vercel/
+__pycache__/
+*.blend[0-9]
 *.log

@@ -1,3 +1,4 @@
+export const leanMs = 740
 const slide = (x: number, y: number, duration: number) => ({
   initial: { opacity: 0, x, y },
   animate: { opacity: 1, x: 0, y: 0 },

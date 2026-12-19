@@ -2,6 +2,32 @@
 
 Local Windows build ready for playtesting. No deployment. For implementation notes see [PROGRESS](PROGRESS.md). The [asset record](guest-assets.md) lists the pinned URLs, licenses and boot protocol.
 
+## Interactive workstation
+
+The local Windows browser run covered five physical targets including the lamp, delivery opening, hardware details, the linked manual, graphics selection and loss of the WebGL context. C01–C07 ran with WebGL disabled and with room entry enabled. Each shift retained the existing assessment, final certification, backup and restore checks. The separately animated room case verified the shell PID, delayed file write, BusyBox vi Escape and save, C01 payment and theme installation without a second Linux boot.
+
+### Browser captures
+
+[Seated with lamp on](screenshots/room-seated.png) · [Left](screenshots/room-left.png) · [Right](screenshots/room-right.png) · [Lamp off](screenshots/room-lamp-off.png) · [Leaning in](screenshots/room-lean.png) · [Online](screenshots/room-online.png) · [Incoming mail at 1024×768](screenshots/room-mail.png) · [Terminal](screenshots/room-terminal.png) · [Manual](screenshots/room-handbook.png) · [Tower](screenshots/room-hardware.png) · [Delivery](screenshots/room-delivery.png) · [Open kit](screenshots/room-unpacked.png) · [Harbor dusk](screenshots/room-upgraded.png)
+
+### Local performance
+
+Windows, Intel Core i7-8700 at 3.20 GHz, 31.9 GiB RAM, NVIDIA GeForce RTX 4060 Ti, ANGLE D3D11 32.0.15.9649, headless Google Chrome 159.0.8154.107. Dev server on port 5173, 1440×900, guest online, standard graphics. Run `node scripts/room-bench.mjs --flat` and then `node scripts/room-bench.mjs` in a second PowerShell window. Hardware samples require nvidia-smi. Each sample lasts three seconds. Echo is the median of five typed commands through visible xterm output and includes browser automation and polling.
+
+| Sample | Echo ms | Renderer CPU | GPU process CPU | JS heap MiB | System GPU busy / MiB used | rAF Hz / p95 ms | Frames with indexed draws |
+| --- | ---: | ---: | ---: | ---: | --- | --- | ---: |
+| Original terminal before 3D | 62 | 21% | 2% | 24 | unmeasured | 60 / 16.9 | unmeasured |
+| Current 2D terminal | 68 | 17% | 2% | 24 | 23% / 1811 | 60 / 17.0 | 0 |
+| Terminal with resident room | 63 | 15% | 2% | 43 | 18% / 2284 | 60 / 16.9 | 0 |
+| Idle room | — | 10% | 1% | 37 | 10% / 2170 | 60 / 16.8 | 0 |
+| Alternating edge pan | — | 30% | 12% | 37 | 30% / 2011 | 60 / 16.9 | 140 |
+
+CPU is process time as a percentage of one logical core. CDP JS heap excludes the guest's 128 MiB RAM and GPU resources. NVIDIA readings are whole-machine averages including other applications. They cannot isolate game VRAM. The original run measured the GPU process CPU cost only. These short samples vary with system load. The browser callback rate includes idle frames and does not establish a sustained rendered FPS on other hardware.
+
+Before caching lamp shadows the pan sample peaked at 149 indexed draws and 85,635 submitted triangles. The final sample peaked at 88 and 52,025 respectively. The probe counts WebGL2 drawElements calls between browser animation callbacks. It excludes first-load setup. Standard caches the static lamp shadow, and interaction volumes skip material draws. The lazy scene chunk adds 275.93 kB gzip plus the GLB and local textures generated in memory. See [asset workflow](MODELS.md).
+
+The monitor shows status rather than live console mirroring. The parcel switches between two modeled states. No full Vim package was added. The verified guest editor is BusyBox vi. Profile state persists across reloads, while live processes only survive presentation changes. Verify lower-end and non-Chromium devices, audio levels, and keyboard accessibility with players. R3F emits a Three.Clock deprecation warning in development.
+
 ## Reproduce
 
 Windows PowerShell, Node 24.12.0, npm 11.6.2 and Google Chrome 159.0.8154.107. From the checkout run `npm ci`, `npm run assets`, then `npm run dev`. Open http://localhost:5173. Stop the server with Ctrl+C in PowerShell. Playwright uses port 5190 independently.
@@ -10,14 +36,14 @@ Windows PowerShell, Node 24.12.0, npm 11.6.2 and Google Chrome 159.0.8154.107. F
 | --- | --- |
 | `npm ci` and `npm run assets` in fresh setup directory | Passed at C04. C05 through C07 reuse the same pinned downloads and regenerate the overlay from repository files. ESLint 9 end-of-support warning. |
 | `npm run lint` and `npm run typecheck` | Passed |
-| `npm test` | 29 passed across 10 files |
-| `npm run build` | Passed. Vite externalizes v86’s Node-only crypto/fs imports and warns about a 1.15 MB JS bundle before compression. |
-| `$env:CHROME_CHANNEL='chrome'; npm run test:e2e` | 11 passed in 2.3 minutes including setup |
-| `$env:PREVIEW='1'; npm run test:e2e` in same shell after build | 11 passed in 2.2 minutes including setup |
+| `npm test` | 31 passed across 11 files |
+| `npm run build` | Passed. Vite externalizes v86’s Node-only crypto/fs imports and warns about the 1.16 MB application and 1.02 MB lazy scene chunks before compression. |
+| `$env:CHROME_CHANNEL='chrome'; npm run test:e2e` | 15 passed in 3.1 minutes including setup |
+| `$env:PREVIEW='1'; npm run test:e2e` in same shell after build | 15 passed in 2.9 minutes including setup |
 
-Windows CI has not run remotely. Playwright uses real headless Chrome with three workers. The first-shift and handbook overflow scenarios enable motion. Other scenarios use reduced motion. The migration test exercises mute, and mixer levels need a listening pass on player hardware.
+Windows CI has not run remotely. Playwright uses real headless Chrome with three workers. The first-shift, handbook overflow and two physical interaction scenarios enable motion. Other scenarios use reduced motion. The migration test exercises mute, and mixer levels need a listening pass on player hardware.
 
-The Power on to Linux Online interval measured 7.21 seconds in development and 7.17 seconds on production preview. The preview compiler probe took 1.82 seconds including typing, compilation, execution and polling. Browser tests ran concurrently with up to three guests. These are single local measurements after asset installation. The 1,706,100-byte guest overlay had the same SHA-256 in public and dist.
+Power on to Linux Online took 7.78 seconds in the dev orientation scenario and 4.93 seconds in the separate animated workstation scenario. Production preview measured 8.18 and 4.89 seconds respectively. The preview compiler probe took 1.66 seconds including typing and polling. Browser tests ran concurrently with up to three guests. These are single local measurements after asset installation. The 1,706,100-byte guest overlay had the same SHA-256 in public and dist.
 
 ## Local hosting and drawer checks
 
@@ -105,4 +131,4 @@ Negative cases cover missing files, oversized input, binary data, hard links, sy
 
 ## Next
 
-Playtest the first shift and the manual with new learners. Room art and portable source export/import are deferred. No VM snapshots, multi-tab synchronization or distribution clearance.
+Playtest the first shift and the manual with new learners. Next check room interaction on integrated graphics. Portable source export/import is deferred. No VM snapshots, multi-tab synchronization or distribution clearance.

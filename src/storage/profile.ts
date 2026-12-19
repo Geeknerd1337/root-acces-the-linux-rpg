@@ -17,6 +17,7 @@ export function decode(data: unknown): Profile {
         sound: initial().sound,
         ...(data as Partial<Profile>),
       } as Profile
+    if (!Object.hasOwn(p, 'room')) p = { ...p, room: initial().room }
     const defaults: Partial<Profile['hints']> = { C04: 0, C05: 0, C06: 0, C07: 0 }
     if (!Object.hasOwn(p, 'archivist')) p = { ...p, archivist: initial().archivist }
     p = { ...p, hints: { ...defaults, ...p.hints } }
@@ -55,6 +56,12 @@ export function decode(data: unknown): Profile {
     p.bookmarks.some((id) => typeof id !== 'string') ||
     !Array.isArray(p.dismissed) ||
     p.dismissed.some((id) => typeof id !== 'string') ||
+    !p.room ||
+    !['standard', 'low', 'off'].includes(p.room.graphics) ||
+    !['R', 'X', 'none'].includes(p.room.shortcut) ||
+    !integer(p.room.sensitivity, 25, 200) ||
+    typeof p.room.lamp !== 'boolean' ||
+    typeof p.room.opened !== 'boolean' ||
     !p.sound ||
     typeof p.sound.muted !== 'boolean' ||
     !integer(p.sound.music, 0, 100) ||

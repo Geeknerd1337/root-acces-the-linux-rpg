@@ -1,0 +1,147 @@
+.room,
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #030406;
+}
+.stage:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 49% 52%, transparent 44%, #02010944 78%, #010106b5 110%);
+}
+.controls,
+.card {
+  position: absolute;
+  bottom: 3vh;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  background: #08090bf5;
+  border: 1px solid #594935;
+  color: #e9d7c0;
+  font: 13px var(--mono, monospace);
+  border-radius: 4px;
+  padding: 4px;
+  box-shadow: 0 8px 40px #0009;
+}
+.controls button,
+.card button {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  padding: 10px;
+  white-space: nowrap;
+}
+.controls svg {
+  width: 17px;
+  height: 17px;
+}
+.controls button:hover,
+.controls button[data-hot='true'],
+.card button {
+  background: #472900;
+  color: #ffc45c;
+}
+.controls button:nth-child(4) {
+  color: #ffc45c;
+  border-left: 1px solid #554533;
+}
+.room {
+  height: 100dvh;
+  outline: 0;
+}
+.loading {
+  position: absolute;
+  inset: 42% auto auto 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  color: #dec998;
+}
+.loading button {
+  display: block;
+  margin: 16px auto;
+}
+.room button:hover,
+.room button:focus-visible,
+.room button[data-hot='true'] {
+  background: #472900;
+  color: #ffc45c;
+}
+.room .controls button[aria-pressed='true'] svg {
+  color: #ffb836;
+}
+.card {
+  display: block;
+  padding: 22px;
+  left: auto;
+  right: 4%;
+  bottom: 8%;
+  width: min(304px, 94vw);
+  line-height: 1.6;
+  transform: none;
+}
+.card small,
+.prefs legend {
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  color: #e2ac56;
+}
+.card h2 {
+  font-size: 19px;
+  margin: 4px 0 12px;
+}
+.card dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  margin-bottom: 16px;
+}
+.card dt {
+  color: #beae96;
+}
+.card dd {
+  text-align: right;
+}
+.card p,
+.card button {
+  margin-top: 12px;
+}
+.card button:last-child {
+  background: transparent;
+  color: #d4cdc3;
+  padding-left: 0;
+}
+.prefs {
+  margin: 18px 0;
+  padding: 12px;
+  border: 1px solid var(--rule);
+}
+.prefs label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 6px 0;
+  font: 14px var(--mono);
+}
+.prefs select {
+  background: #101117;
+  color: #f4ce8f;
+  padding: 6px;
+}
+.prefs input {
+  accent-color: #ffbd52;
+}
+@media (max-width: 920px) {
+  .controls {
+    width: 96%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .controls button {
+    padding: 6px;
+  }
+}

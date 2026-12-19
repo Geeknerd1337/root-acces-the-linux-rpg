@@ -1,7 +1,22 @@
 import type { Sound } from '@/game/profile'
-type Cue = 'click' | 'boot' | 'mail' | 'page' | 'valid' | 'payment' | 'rank'
+type Cue =
+  | 'click'
+  | 'boot'
+  | 'mail'
+  | 'page'
+  | 'valid'
+  | 'payment'
+  | 'rank'
+  | 'lean'
+  | 'switch'
+  | 'parcel'
+  | 'install'
 const pitches: Record<Cue, number[]> = {
   click: [360],
+  switch: [478, 129],
+  lean: [98, 81],
+  parcel: [172, 125, 87],
+  install: [155, 293, 587],
   boot: [98, 147, 294, 440],
   mail: [660, 880, 660],
   page: [185, 155],
@@ -66,7 +81,10 @@ function play(cue: Cue) {
     const osc = ctx.createOscillator(),
       gain = ctx.createGain()
     const t = ctx.currentTime + i * (cue === 'boot' ? 0.14 : 0.075)
-    const short = cue === 'click' || cue === 'page' || (cue === 'payment' && i < 2)
+    const short =
+      ['lean', 'switch', 'parcel', 'click'].includes(cue) ||
+      cue === 'page' ||
+      (cue === 'payment' && i < 2)
     const duration = short ? 0.048 : 0.23
     osc.type = short ? 'triangle' : 'sine'
     osc.frequency.setValueAtTime(hz, t)

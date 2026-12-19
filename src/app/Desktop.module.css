@@ -1,3 +1,9 @@
+.console[inert] {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
 .desktop {
   height: 100dvh;
   min-height: 600px;
